@@ -3776,12 +3776,16 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   }
 }
 
-/* Ubah warna tulisan OUR PROJECT di projects.html */
+/* Override paksa untuk OUR PROJECT di projects.html */
+[class*="project"] .section-badge,
+.section-header .section-badge,
 .projects-section-header .section-badge,
-.section-header .section-badge {
-  color: #0C49D2;
-  background: rgba(12, 73, 210, 0.10);
-  border-color: rgba(12, 73, 210, 0.25);
+span[class*="badge"] {
+  color: #0f294a !important;
+  background: rgba(12, 73, 210, 0.12) !important;
+  border-color: rgba(12, 73, 210, 0.30) !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #0f294a !important;
 }
         
 </style>
