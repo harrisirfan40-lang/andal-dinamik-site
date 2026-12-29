@@ -131,9 +131,6 @@ body {
   background-color: var(--color-white);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Guard against unintended horizontal scroll on small screens.
-     `clip` (where supported) avoids creating a scroll container, so
-     fixed/sticky descendants keep working normally. */
   overflow-x: hidden;
 }
 
@@ -199,8 +196,6 @@ input, textarea, select {
   padding: 0 var(--container-padding);
 }
 
-/* Responsive grid helpers for legacy inline-style layouts (minmax(0,...)
-   prevents long words/content from forcing tracks wider than the screen) */
 .resp-cols-2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -506,7 +501,6 @@ input, textarea, select {
   width: 80%;
 }
 
-/* Small gold dash under the active link (matches reference navbar) */
 .nav__link.active::after,
 .nav__link.active:hover::after {
   width: 24px;
@@ -515,10 +509,6 @@ input, textarea, select {
   border-radius: var(--radius-full);
   background-color: #eab308;
 }
-
-/* ==========================================================================
-   Nav Dropdown (Projects)
-   ========================================================================== */
 
 .nav__dropdown {
   position: relative;
@@ -565,7 +555,6 @@ input, textarea, select {
   color: var(--color-primary);
 }
 
-/* Mobile dropdown open state */
 @media (max-width: 991px) {
   .nav__dropdown__menu.open {
     position: static;
@@ -586,10 +575,6 @@ input, textarea, select {
     color: var(--color-primary);
   }
 }
-
-/* ==========================================================================
-   Nav Actions / Date badge
-   ========================================================================== */
 
 .nav__actions {
   display: flex;
@@ -630,8 +615,6 @@ input, textarea, select {
   }
 }
 
-/* Desktop nav spacing: container maxes out at 1280px, so keep links
-   compact at every desktop width to guarantee clear logo/menu/pill gaps */
 @media (min-width: 992px) {
   .nav {
     gap: var(--space-4);
@@ -656,7 +639,6 @@ input, textarea, select {
     display: none;
   }
 }
-
 
 .nav__cta {
   display: none;
@@ -708,7 +690,6 @@ input, textarea, select {
   transform: translateY(-9px) rotate(-45deg);
 }
 
-/* Mobile Menu */
 @media (max-width: 991px) {
   .nav__menu {
     display: block;
@@ -796,7 +777,6 @@ input, textarea, select {
   background-repeat: no-repeat;
 }
 
-/* Fallback glowing mesh canvas — visible until/unless the bg video plays */
 .hero__mesh-canvas {
   position: absolute;
   inset: 0;
@@ -807,7 +787,6 @@ input, textarea, select {
   transition: opacity 0.8s ease;
 }
 
-/* Looping background video (assets/videos/hero-mesh-bg.mp4) — faded in by JS once playing */
 .hero__bg-video {
   position: absolute;
   inset: 0;
@@ -983,9 +962,16 @@ input, textarea, select {
   margin-top: var(--space-1);
 }
 
+/* ==========================================================================
+   Hero Topology / Node Diagram
+   ========================================================================== */
+
 .hero__visual {
   position: relative;
   height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (min-width: 992px) {
@@ -994,75 +980,237 @@ input, textarea, select {
   }
 }
 
-.hero__card {
-  position: absolute;
-  background-color: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-  box-shadow: var(--shadow-2xl);
-  max-width: 280px;
-  box-sizing: border-box;
-  z-index: 1;
-  transition: transform var(--transition-slow), box-shadow var(--transition-slow);
-}
-
-.hero__card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 30px 60px -12px rgb(0 0 0 / 0.3);
-}
-
-.hero__card-icon {
-  display: inline-flex;
+.topology-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: #0f2342;
-  border-radius: var(--radius-lg);
-  color: var(--color-white);
-  margin-bottom: var(--space-4);
+  overflow: visible;
 }
 
-.hero__card-icon svg {
-  width: 24px;
-  height: 24px;
+.topology {
+  width: 100%;
+  height: auto;
+  max-width: 520px;
+  display: block;
+  overflow: visible;
+  touch-action: none;
+  background: transparent;
 }
 
-.hero__card h3 {
+.topology__line {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease;
+  pointer-events: none;
+}
+
+.topology__line--active {
+  stroke: var(--color-secondary);
+  stroke-width: 3;
+}
+
+.topology__pulse {
+  opacity: 0;
+  animation: topologyPulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topology__pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+.topology__pulse--active {
+  opacity: 0.55;
+}
+
+.topology__node {
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.topology__node:hover {
+  transform: scale(1.08);
+}
+
+.topology__node--active {
+  transform: scale(1.14);
+}
+
+.topology__node__circle {
+  fill: #0b245b;
+  stroke: #3b82f6;
+  stroke-width: 2;
+  transition: fill 0.3s ease, stroke 0.3s ease, filter 0.3s ease;
+}
+
+.topology__node__circle--hub {
+  fill: #0b245b;
+  stroke: #f2c14e;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 14px rgba(26, 58, 92, 0.55));
+}
+
+.topology__node--active .topology__node__circle,
+.topology__node:hover .topology__node__circle {
+  fill: #153a8a;
+  stroke: #f2c14e;
+}
+
+.topology__node--active .topology__node__circle--hub,
+.topology__node--hub:hover .topology__node__circle--hub {
+  fill: var(--color-secondary);
+  stroke: var(--color-primary-light);
+  filter: drop-shadow(0 0 18px rgba(200, 150, 46, 0.55));
+}
+
+.topology__node__ring {
+  fill: none;
+  stroke: var(--color-secondary);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+  animation: topologyRing 3s linear infinite;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topology__node__ring {
+    animation: none;
+  }
+}
+
+.topology__node--active .topology__node__ring,
+.topology__node:hover .topology__node__ring {
+  stroke: var(--color-primary-light);
+  opacity: 1;
+}
+
+.topology__icon {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.topology__icon * {
+  stroke: var(--color-gray-900);
+  stroke-width: 1.8;
+  fill: none;
+  transition: stroke 0.3s ease;
+}
+
+.topology__node--active .topology__icon *,
+.topology__node:hover .topology__icon * {
+  stroke: var(--color-white);
+}
+
+.topology__node text {
+  pointer-events: none;
+  user-select: none;
+}
+
+.topology__node--hub text {
+  fill: var(--color-white);
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.topology__node--active .topology__node--hub text,
+.topology__node--hub:hover text {
+  fill: var(--color-white);
+}
+
+.topology__node text.label {
+  fill: var(--color-white);
+  font-family: var(--font-display);
   font-weight: 600;
-  color: var(--color-primary);
-  margin-bottom: var(--space-2);
-  position: relative;
-  z-index: 5;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-.hero__card p {
+.topology__node--active text.label,
+.topology__node:hover text.label {
+  fill: var(--color-gray-900);
+  text-shadow: none;
+}
+
+.topology__info {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-5);
+  color: var(--color-gray-800);
   font-size: var(--text-sm);
-  color: var(--color-gray-600);
-  position: relative;
-  z-index: 5;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) translateY(8px);
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
 }
 
-.hero__card--1 {
-  top: 5%;
-  right: 8%;
+.topology__info--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(-2px);
 }
 
-.hero__card--2 {
-  bottom: 20%;
-  left: 3%;
+.topology__info__title {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
 }
 
-.hero__card--3 {
-  bottom: 3%;
-  right: 10%;
+.topology__info__caps {
+  color: var(--color-gray-700);
 }
 
-@media (max-width: 991px) {
+@keyframes topologyPulse {
+  0% {
+    stroke-dashoffset: 120;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes topologyRing {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 44;
+  }
+}
+
+@media (max-width: 767px) {
   .hero__visual {
     display: none;
   }
@@ -1635,10 +1783,6 @@ section {
   background-color: var(--color-secondary);
 }
 
-/* ==========================================================================
-   Expertise Card Link
-   ========================================================================== */
-
 .expertise-card__link {
   display: block;
   text-decoration: none;
@@ -1660,7 +1804,7 @@ section {
 }
 
 /* ==========================================================================
-   Page Hero (Profile Pages)
+   Page Hero & Profile Sections
    ========================================================================== */
 
 .page-hero {
@@ -1786,10 +1930,6 @@ section {
   color: var(--color-gray-300);
   max-width: 600px;
 }
-
-/* ==========================================================================
-   Profile Introduction
-   ========================================================================== */
 
 .profile-intro {
   padding: var(--space-20) 0;
@@ -1953,10 +2093,6 @@ section {
   gap: var(--space-4);
 }
 
-/* ==========================================================================
-   Professional Profile & Resume Section Icons
-   ========================================================================== */
-
 .professional-profile__icon,
 .resume-section__icon {
   display: inline-flex;
@@ -1985,10 +2121,6 @@ section {
   max-height: 24px;
   flex-shrink: 0;
 }
-
-/* ==========================================================================
-   Qualifications Section
-   ========================================================================== */
 
 .qualifications {
   background-color: var(--color-gray-50);
@@ -2082,10 +2214,6 @@ section {
   line-height: 1.7;
   flex: 1;
 }
-
-/* ==========================================================================
-   Experience Timeline
-   ========================================================================== */
 
 .experience {
   background-color: var(--color-white);
@@ -2185,7 +2313,6 @@ section {
 
 .experience-card__content {
   flex: 1;
-  padding-top: var(--space-1);
   background-color: var(--color-gray-50);
   padding: var(--space-6);
   border-radius: var(--radius-xl);
@@ -2264,10 +2391,6 @@ section {
   border-radius: 50%;
   background-color: var(--color-secondary);
 }
-
-/* ==========================================================================
-   Profile CTA
-   ========================================================================== */
 
 .profile-cta {
   background-color: var(--color-gray-50);
@@ -2400,10 +2523,6 @@ section {
   box-shadow: var(--shadow-lg);
 }
 
-/* ==========================================================================
-   Leader Card Link (for clickable cards)
-   ========================================================================== */
-
 .leader-card__link {
   display: block;
   text-decoration: none;
@@ -2416,17 +2535,9 @@ section {
   box-shadow: var(--shadow-xl);
 }
 
-/* ==========================================================================
-   Leader Card - Make it clickable
-   ========================================================================== */
-
 .leader-card {
   cursor: pointer;
 }
-
-/* ==========================================================================
-   Responsive Adjustments for Profile Pages
-   ========================================================================== */
 
 @media (max-width: 767px) {
   .page-hero {
@@ -2463,10 +2574,6 @@ section {
     min-width: auto;
   }
 }
-
-/* ==========================================================================
-   Print Styles for Profile Pages
-   ========================================================================== */
 
 @media print {
   .header,
@@ -2595,7 +2702,7 @@ section {
 }
 
 /* ==========================================================================
-   Projects Section
+   Projects, Partners, Contact, Footer, Scroll-to-Top, Animations
    ========================================================================== */
 
 .projects {
@@ -2736,10 +2843,6 @@ section {
   margin-top: var(--space-12);
 }
 
-/* ==========================================================================
-   Partners Section
-   ========================================================================== */
-
 .partners {
   background-color: var(--color-gray-50);
 }
@@ -2841,10 +2944,6 @@ section {
   filter: grayscale(0%);
   opacity: 1;
 }
-
-/* ==========================================================================
-   Contact Section
-   ========================================================================== */
 
 .contact {
   background-color: var(--color-white);
@@ -3104,10 +3203,6 @@ section {
   border: 1px solid var(--color-error);
 }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
-
 .footer {
   background-color: var(--color-gray-900);
   color: var(--color-gray-300);
@@ -3344,13 +3439,8 @@ section {
   color: var(--color-secondary);
 }
 
-/* ==========================================================================
-   Scroll to Top
-   ========================================================================== */
-
 .scroll-to-top {
   position: fixed;
-  /* Stacked above the chat button (56px at bottom:24px) so the two never overlap */
   bottom: 96px;
   right: var(--space-6);
   display: flex;
@@ -3385,7 +3475,6 @@ section {
   height: 24px;
 }
 
-/* Floating chat widgets: keep them on-screen and clear of content on phones */
 @media (max-width: 767px) {
   #ad-float-btn,
   #tr-float-btn {
@@ -3414,16 +3503,11 @@ section {
   }
 }
 
-/* Comfortable touch targets on touch devices */
 @media (pointer: coarse) {
   .btn {
     min-height: 44px;
   }
 }
-
-/* ==========================================================================
-   Animations
-   ========================================================================== */
 
 @keyframes fadeInUp {
   from {
@@ -3449,12 +3533,6 @@ section {
   animation: fadeIn 0.6s ease forwards;
 }
 
-/* Two-way scroll reveal — toggled by ScrollAnimations in script.js.
-   Hidden state only applies once JS adds .scroll-reveal-enabled to <html>
-   (no-JS / failed-script pages stay fully visible). Uses the independent
-   `translate` property so card hover `transform`s are never overridden;
-   JS removes these classes once the entrance completes, restoring each
-   element's own transitions/hover effects. */
 html.scroll-reveal-enabled .scroll-reveal {
   opacity: 0;
   translate: 0 28px;
@@ -3467,7 +3545,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   translate: 0 0;
 }
 
-/* Gentler, shorter reveal on phones (less travel, no exit lag) */
 @media (max-width: 767px) {
   html.scroll-reveal-enabled .scroll-reveal {
     translate: 0 16px;
@@ -3492,17 +3569,12 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   }
 }
 
-/* Stagger delays */
 .delay-1 { animation-delay: 100ms; }
 .delay-2 { animation-delay: 200ms; }
 .delay-3 { animation-delay: 300ms; }
 .delay-4 { animation-delay: 400ms; }
 .delay-5 { animation-delay: 500ms; }
 .delay-6 { animation-delay: 600ms; }
-
-/* ==========================================================================
-   Responsive Adjustments
-   ========================================================================== */
 
 @media (max-width: 767px) {
   :root {
@@ -3540,10 +3612,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   }
 }
 
-/* ==========================================================================
-   Print Styles
-   ========================================================================== */
-
 @media print {
   .header,
   .hero__scroll,
@@ -3567,7 +3635,7 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
     font-size: 12pt;
   }
 }
-/* Services mega-menu */
+
 .nav__dropdown--mega { position: relative; }
 .nav__dropdown--mega .nav__mega-menu { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; width: 720px; max-width: 90vw; padding: 24px; background: #fff; border: 1px solid #DCE6F0; border-radius: 12px; box-shadow: 0 20px 50px rgba(11,31,58,.15); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility .2s ease; z-index: 100; }
 .nav__dropdown--mega:hover .nav__mega-menu, .nav__dropdown--mega:focus-within .nav__mega-menu { opacity: 1; visibility: visible; pointer-events: auto; }
@@ -3579,7 +3647,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
 .nav__mega-link small { display: block; font-size: 11px; color: #5A6B7E; }
 @media (max-width: 900px) { .nav__dropdown--mega .nav__mega-menu { position: static; transform: none; width: 100%; grid-template-columns: 1fr; box-shadow: none; border: none; padding: 8px 0; opacity: 1; visibility: visible; pointer-events: auto; display: none; } .nav__dropdown--mega.open .nav__mega-menu { display: grid; } }
 
-/* Unified active nav indicator */
 .nav__link{position:relative;}
 .nav__link.active,.nav__link.is-active,.nav__link[aria-current="page"]{color:inherit!important;}
 .nav__link.active::after,.nav__link.is-active::after,.nav__link[aria-current="page"]::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;width:24px;height:2.5px;background:#eab308;border-radius:999px;}
@@ -3587,9 +3654,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
 
 .scroll-to-top{display:none!important;}
 
-/* ==========================================================================
-   Managing Director Profile - Qualification Cards (academic/professional)
-   ========================================================================== */
 .qualifications__grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -3635,9 +3699,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   letter-spacing: 0.05em;
 }
 
-/* ==========================================================================
-   Managing Director Profile - Key Projects
-   ========================================================================== */
 .key-projects__grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -3679,8 +3740,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   color: #05162b;
 }
 
-/* Inquiry scroll indicator — centered below the Send an Inquiry card,
-   inside the blue inquiry section, just above the footer. */
 .inquiry-scroll-indicator {
   display: flex;
   flex-direction: column;
@@ -3718,23 +3777,13 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   border-radius: 999px;
 }
 @keyframes inquiry-scroll-bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(8px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .inquiry-scroll-indicator {
-    animation: none;
-  }
+  .inquiry-scroll-indicator { animation: none; }
 }
 
-/* Footer Google Map — right half of the footer grid, beneath the link
-   columns (not in the first/company column). On desktop the brand
-   column spans both rows so the right side stacks links over the map
-   with no large empty gap; on mobile the map stacks full-width below. */
 .footer-map {
   width: 100%;
   margin: 0;
@@ -3763,19 +3812,12 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   text-decoration: underline;
 }
 @media (min-width: 640px) {
-  .footer__brand {
-    grid-row: 1 / span 2;
-  }
-  .footer-map {
-    grid-column: 2 / -1;
-  }
+  .footer__brand { grid-row: 1 / span 2; }
+  .footer-map { grid-column: 2 / -1; }
 }
 @media (max-width: 767px) {
-  .footer-map__frame {
-    height: 200px;
-  }
+  .footer-map__frame { height: 200px; }
 }
-
 </style>
 <style>
 .nav__link{position:relative;}
@@ -3798,7 +3840,8 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
 #home .hero__stat-label{color:rgba(255,255,255,.95);text-shadow:0 1px 3px rgba(4,24,64,.5);}
 #home .hero__scroll{position:relative;z-index:2;color:#FFFFFF;text-shadow:0 1px 3px rgba(4,24,64,.55);}
 #live-datetime.live-datetime{background:linear-gradient(135deg,#0C49D2 0%,#4FB4FF 100%) !important;color:#FFFFFF !important;box-shadow:0 4px 14px rgba(12,73,210,0.28) !important;}
-</style></head>
+</style>
+</head>
 <body>
     <header class="header" id="header">
         <nav class="nav container" role="navigation" aria-label="Main navigation">
@@ -3857,7 +3900,7 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                             <span class="hero__stat-label">Years Experience</span>
                         </div>
                         <div class="hero__stat">
-                            <span class="hero__stat-number" data-count="500" data-suffix="+">0</span>
+                            <span class="hero__stat-number" data-count="1" data-suffix="K+">0</span>
                             <span class="hero__stat-label">Projects Completed</span>
                         </div>
                         <div class="hero__stat">
@@ -3872,41 +3915,31 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                 </div>
                 
                 <div class="hero__visual" aria-hidden="true">
-                    <div class="hero__card hero__card--1">
-                        <div class="hero__card-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="2" width="20" height="16" rx="2"/>
-                                <line x1="6" y1="6" x2="6" y2="16"/>
-                                <line x1="12" y1="6" x2="12" y2="16"/>
-                                <line x1="18" y1="6" x2="18" y2="16"/>
-                                <circle cx="6" cy="19" r="1"/>
-                                <circle cx="12" cy="19" r="1"/>
-                                <circle cx="18" cy="19" r="1"/>
-                                <path d="M6 21h12"/>
-                            </svg>
-                        </div>
-                        <h3>ICT & Network Infrastructure</h3>
-                        <p>Data centres, structured cabling & enterprise integration</p>
-                    </div>
-                    <div class="hero__card hero__card--2">
-                        <div class="hero__card-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                <path d="M12 14l-2 2 2 2"/>
-                            </svg>
-                        </div>
-                        <h3>Security & Smart ELV Systems</h3>
-                        <p>AI CCTV surveillance, ANPR, RFID & access control</p>
-                    </div>
-                    <div class="hero__card hero__card--3">
-                        <div class="hero__card-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-                            </svg>
-                        </div>
-                        <h3>M&E Engineering & Facility Services</h3>
-                        <p>M&E, HVAC, fire protection, UPS & facility maintenance</p>
-                    </div>
+                    <div class="orbit-wrap" style="position:relative;width:100%;max-width:600px;height:520px;margin:0 auto;display:flex;align-items:center;justify-content:center;">
+  <div class="orbit-ring" aria-hidden="true" style="position:absolute;inset:20px;border:2px dashed #D6B45A;border-radius:50%;animation:orbitSpin 12s linear infinite;opacity:.7;"></div>
+  <div class="orbit-ring" aria-hidden="true" style="position:absolute;inset:60px;border:1px solid rgba(214,180,90,.4);border-radius:50%;"></div>
+  <div class="orbit-center" style="position:relative;z-index:2;width:180px;height:180px;border-radius:50%;background:#0C2461;border:3px solid #D6B45A;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;font-size:16px;box-shadow:0 0 40px rgba(214,180,90,.45);">ANDAL<br>DINAMIK</div>
+  <div class="orbit-card" style="position:absolute;top:0;right:0;max-width:200px;background:#fff;color:#0C2461;padding:14px;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2);font-size:13px;border:1px solid #D6B45A;">
+    <strong>ICT &amp; Network Infrastructure</strong>
+    <p style="margin:6px 0 0;">Data centres, structured cabling &amp; enterprise integration</p>
+  </div>
+  <div class="orbit-card" style="position:absolute;top:0;left:0;max-width:200px;background:#fff;color:#0C2461;padding:14px;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2);font-size:13px;border:1px solid #D6B45A;">
+    <strong>Security &amp; Smart ELV Systems</strong>
+    <p style="margin:6px 0 0;">AI CCTV surveillance, ANPR, RFID &amp; access control</p>
+  </div>
+  <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-width:220px;">
+    <div class="orbit-card" style="max-width:220px;background:#fff;color:#0C2461;padding:14px;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2);font-size:13px;border:1px solid #D6B45A;text-align:center;">
+      <strong>M&amp;E Engineering &amp; Facility Services</strong>
+      <p style="margin:6px 0 0;">M&amp;E, HVAC, fire protection, UPS &amp; facility maintenance</p>
+    </div>
+  </div>
+</div>
+<style>@keyframes orbitSpin{to{transform:rotate(360deg);}}</style>
+<style>
+.orbit-card{transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;}
+.orbit-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 16px 32px rgba(0,0,0,.4),0 0 0 3px rgba(12,73,210,.55),0 0 0 6px rgba(214,180,90,.35);border-color:#D6B45A;}
+@media (prefers-reduced-motion: reduce){.orbit-card{transition:none;}.orbit-card:hover{transform:none;box-shadow:0 10px 24px rgba(0,0,0,.2);border-color:#D6B45A;}}
+</style>
                 </div>
             </div>
             
@@ -4034,7 +4067,7 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                         <h3 style="margin:0 0 16px;font-size:18px;color:#7DD3FC;">Corporate Highlights</h3>
                         <ul style="list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:14px;">
                             <li><strong>Company Reg. No.:</strong> 851035-P (Incorporated 24 March 2009)</li>
-                            <li><strong>Headquarters:</strong> Pusat Bandar Bertam Perdana, Kepala Batas, Pulau Pinang</li>
+                            <li><strong>Headquarters:</strong> No. 37, First Floor, Jalan Dagangan 3, Pusat Bandar Bertam Perdana, 13200 Kepala Batas, Pulau Pinang, Malaysia</li>
                             <li><strong>Accreditations:</strong> MOF Malaysia (Bumiputera) &amp; CIDB Grade G4 (B, CE, ME)</li>
                             <li><strong>Regional Presence:</strong> HQ in Penang + Branches in Selangor, Kedah, Perak &amp; Negeri Sembilan</li>
                         </ul>
@@ -4065,14 +4098,15 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                     </div>
                 <div class="scroll-reveal resp-grid-2" style="gap:16px;">
                     <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">ICT System Integration</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Servers, PCs, workstations, scanners, printers, networking solutions.</p></div>
-                    <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Software &amp; Application Development</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Web, cloud, enterprise apps, SaaS, APIs, mobile apps.</p></div>
+                    <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Software, Application Development &amp; Data Conversion</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Web, cloud, enterprise apps, SaaS, APIs, mobile apps, and digitizing records, drawings, and maps with quality control.</p></div>
                     <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">ICT Networking &amp; Data Centre Infrastructure</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">HVAC, precision cooling, fire suppression, racking, PDUs, power backup.</p></div>
-                    <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Data Conversion &amp; Bureau Services</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Digitizing records, drawings, maps with quality control.</p></div>
-                    <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">CRM &amp; Maintenance Support</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Single Point of Contact (SPOC) tracked support.</p></div>
+<div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">CRM &amp; Maintenance Support</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Single Point of Contact (SPOC) tracked support.</p></div>
+<div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Mechanical &amp; Electrical Engineering</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Expertise in M&amp;E systems, power distribution, cabling, HVAC support, and industrial installations.</p></div>
+<div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Fire Fighting &amp; Suppression System</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Design, installation, testing, and maintenance of fire alarm, sprinkler, and clean-agent suppression systems.</p></div>
                     <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">ICT Strategy &amp; Consultancy</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Frameworks, blueprints, feasibility studies, network modelling.</p></div>
                     <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">CCTV, Security &amp; Surveillance</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">AI video analytics, ANPR, RFID tracking, access control.</p></div>
                     <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Electrical, Signal, Telephony &amp; Data Cabling</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Fibre splicing, electrical cabling, wireless/antenna links.</p></div>
-                    <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Facility Management (MAFM)</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Maintenance, preventive care, help desk, asset tracking.</p></div>
+
                     <div class="services-white-card"><h3 style="color:#0f294a;margin:0 0 4px;font-size:15px;">Educational Lab, Scientific Equipment &amp; Machineries</h3><p style="color:#5A6B7E;font-size:12px;margin:0;">Lab equipment, CNC/lathe/milling machinery, CAD training.</p></div>
                 </div>
                 <div class="scroll-reveal" style="text-align:center;margin-top:24px;">
@@ -4165,7 +4199,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
             </div>
         </section>
 
-        <!-- SECTION HEADER: CUSTOMERS, PROJECTS & PRINCIPALS -->
         <section class="ad-home-track-record-header" style="background:radial-gradient(ellipse 55% 45% at 88% 0%, rgba(79, 180, 255, 0.28) 0%, rgba(79, 180, 255, 0) 70%),linear-gradient(135deg, #06183F 0%, #0A2E7A 55%, #0C49D2 100%);padding-top: 48px !important; margin-top: 0 !important; padding-bottom: 24px !important;">
             <div class="container">
                 <div class="scroll-reveal" style="text-align: center; margin-bottom: 0;">
@@ -4184,16 +4217,16 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                 <div class="ad-slider" id="adSlider">
   <div class="ad-slider__viewport">
     <div class="ad-slider__track" id="adSliderTrack">
-      <div class="ad-slide"><img src="assets/images/Pasar-Awam-MBSP.jpg" alt="MBSP - Sistem CCTV di 10 Buah Pasar Awam" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">MBSP - 10 Buah Pasar Awam</div><div class="ad-slide__text"><h3>MBSP - Sistem CCTV di 10 Buah Pasar Awam</h3><span class="ad-slide__tag">Security &amp; Surveillance</span><p>Installation of CCTV surveillance system across 10 public markets.</p></div></div>
-      <div class="ad-slide"><img src="assets/images/MENGKUANG-DAM.png" alt="PBAPP - Sistem CCTV di Empangan Mengkuang" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">PBAPP - Empangan Mengkuang</div><div class="ad-slide__text"><h3>PBAPP - Sistem CCTV di Empangan Mengkuang</h3><span class="ad-slide__tag">Security &amp; Surveillance</span><p>Deployment of CCTV surveillance system at Empangan Mengkuang.</p></div></div>
+      <div class="ad-slide"><img src="assets/images/Pasar-Awam-MBSP.jpg" alt="MBSP - Sistem CCTV di 10 Buah Pasar Awam" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">MBSP - 10 Buah Pasar Awam</div><div class="ad-slide__text"><h3>Majlis Bandaraya Seberang Perai (MBSP) - Sistem CCTV di 10 Buah Pasar Awam</h3><span class="ad-slide__tag">Security &amp; Surveillance</span><p>Installation of CCTV surveillance system across 10 public markets.</p></div></div>
+      <div class="ad-slide"><img src="assets/images/MENGKUANG-DAM.png" alt="PBAPP - Sistem CCTV di Empangan Mengkuang" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">PBAPP - Empangan Mengkuang</div><div class="ad-slide__text"><h3>Perbadanan Bekalan Air Pulau Pinang (PBAPP) - Sistem CCTV di Empangan Mengkuang</h3><span class="ad-slide__tag">Security &amp; Surveillance</span><p>Deployment of CCTV surveillance system at Empangan Mengkuang.</p></div></div>
       <div class="ad-slide"><img src="assets/images/Teras Teknologi - ANPR NSE.JPEG" alt="Teras Teknologi - ANPR System North South Expressway" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">Teras Teknologi - ANPR NSE</div><div class="ad-slide__text"><h3>Teras Teknologi Sdn Bhd - Multi-Lane Fast Flow ANPR System</h3><span class="ad-slide__tag">Highway &amp; Tolling Systems</span><p>Multi-Lane Fast Flow Automatic Number Plate Recognition (ANPR) system along the North - South Expressway.</p></div></div>
       <div class="ad-slide"><img src="assets/images/Teras Teknologi - Vehicle Classification.jpg" alt="Teras Teknologi - Video Analytics Vehicle Classification" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">Teras Teknologi - Vehicle Classification</div><div class="ad-slide__text"><h3>Teras Teknologi Sdn Bhd - Video Analytics Vehicle Classification</h3><span class="ad-slide__tag">Highway &amp; Tolling Systems</span><p>Video analytics vehicle classification system along the North - South Expressway.</p></div></div>
-      <div class="ad-slide"><img src="assets/images/UiTM - CCTV Maintenance.jpg" alt="UiTM Cawangan Pulau Pinang - Penyelenggaraan Sistem CCTV" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">UiTM - CCTV Maintenance</div><div class="ad-slide__text"><h3>UiTM Cawangan Pulau Pinang - Penyelenggaraan Sistem CCTV</h3><span class="ad-slide__tag">Maintenance &amp; Support</span><p>Comprehensive maintenance of CCTV systems at Kampus Permatang Pauh.</p></div></div>
-      <div class="ad-slide"><img src="assets/images/MYSA - Network Upgrade.jpg" alt="MYSA - Menaik Taraf Sistem Rangkaian di ONL" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">MYSA - Network Upgrade</div><div class="ad-slide__text"><h3>MYSA - Menaik Taraf Sistem Rangkaian di ONL</h3><span class="ad-slide__tag">ICT &amp; Networking</span><p>Network infrastructure and system upgrade at ONL.</p></div></div>
+      <div class="ad-slide"><img src="assets/images/UiTM - CCTV Maintenance.jpg" alt="UiTM Cawangan Pulau Pinang - Penyelenggaraan Sistem CCTV" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">UiTM - CCTV Maintenance</div><div class="ad-slide__text"><h3>Universiti Teknologi MARA (UiTM) Cawangan Pulau Pinang - Penyelenggaraan Sistem CCTV</h3><span class="ad-slide__tag">Maintenance &amp; Support</span><p>Comprehensive maintenance of CCTV systems at Kampus Permatang Pauh.</p></div></div>
+      <div class="ad-slide"><img src="assets/images/MYSA - Network Upgrade.jpg" alt="MYSA - Menaik Taraf Sistem Rangkaian di ONL" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">MYSA - Network Upgrade</div><div class="ad-slide__text"><h3>Malaysian Space Agency (MYSA) - Menaik Taraf Sistem Rangkaian di Observatori Negara Langkawi (ONL)</h3><span class="ad-slide__tag">ICT &amp; Networking</span><p>Network infrastructure and system upgrade at Observatori Negara Langkawi (ONL).</p></div></div>
       <div class="ad-slide"><img src="assets/images/SSM - ELV Systems Maintenance.jpg" alt="Suruhanjaya Syarikat Malaysia (SSM) - Penyelenggaraan Sistem ELV" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">SSM - ELV Systems Maintenance</div><div class="ad-slide__text"><h3>Suruhanjaya Syarikat Malaysia (SSM) - Penyelenggaraan Sistem ELV</h3><span class="ad-slide__tag">ELV &amp; Security Systems</span><p>Maintenance of ELV systems including CCTV, access cards, security alarms, and queue management systems.</p></div></div>
-      <div class="ad-slide"><img src="assets/images/Universiti Sains Malaysia-server and workstation.jpg" alt="Universiti Sains Malaysia - Supply, Delivery and Install Server and Workstation" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">USM - Server &amp; Workstation</div><div class="ad-slide__text"><h3>Universiti Sains Malaysia - Supply, Delivery and Install Server and Workstation</h3><span class="ad-slide__tag">ICT &amp; Cabling</span><p>Supply, delivery, and installation of enterprise servers and workstations.</p></div></div>
+      <div class="ad-slide"><img src="assets/images/Universiti Sains Malaysia-server and workstation.jpg" alt="Universiti Sains Malaysia - Supply, Delivery and Install Server and Workstation" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">USM - Server &amp; Workstation</div><div class="ad-slide__text"><h3>Universiti Sains Malaysia (USM) - Supply, Delivery and Install Server and Workstation</h3><span class="ad-slide__tag">ICT &amp; Cabling</span><p>Supply, delivery, and installation of enterprise servers and workstations.</p></div></div>
       <div class="ad-slide"><img src="assets/images/Kolej Vokasional Balik Pulau.webp" alt="Kolej Vokasional Balik Pulau - Bekalan Komputer Desktop" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">Kolej Vokasional Balik Pulau</div><div class="ad-slide__text"><h3>Kolej Vokasional Balik Pulau - Bekalan Komputer Desktop</h3><span class="ad-slide__tag">ICT &amp; Cabling</span><p>Supply of desktop computers.</p></div></div>
-      <div class="ad-slide"><img src="assets/images/Universiti Sains Malaysia-ALL-IN-ONE MULTIMEDIA DESKTOP.jpg" alt="Universiti Sains Malaysia - Supply, Delivery and Install All-in-One Multimedia Desktop" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">USM - All-in-One Multimedia Desktop</div><div class="ad-slide__text"><h3>Universiti Sains Malaysia - Supply, Delivery and Install All-in-One Multimedia Desktop</h3><span class="ad-slide__tag">ICT &amp; Cabling</span><p>Supply, delivery, and installation of all-in-one multimedia desktops.</p></div></div>
+      <div class="ad-slide"><img src="assets/images/Universiti Sains Malaysia-ALL-IN-ONE MULTIMEDIA DESKTOP.jpg" alt="Universiti Sains Malaysia - Supply, Delivery and Install All-in-One Multimedia Desktop" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ad-slide__fallback">USM - All-in-One Multimedia Desktop</div><div class="ad-slide__text"><h3>Universiti Sains Malaysia (USM) - Supply, Delivery and Install All-in-One Multimedia Desktop</h3><span class="ad-slide__tag">ICT &amp; Cabling</span><p>Supply, delivery, and installation of all-in-one multimedia desktops.</p></div></div>
     </div>
   </div>
   <button class="ad-slider__btn ad-slider__btn--prev" onclick="adSlide(-1)">&#10094;</button>
@@ -4202,7 +4235,7 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   <div class="ad-slider__counter" id="adSliderCounter">01 / 10</div>
 </div>
 <style>
-  .ad-slider{position:relative;background:linear-gradient(135deg,#EFF6FF 0%,#DBEAFE 100%);box-shadow:0 12px 30px rgba(0, 0, 0, 0.22);border-radius:12px;overflow:hidden;padding:20px;}
+   .ad-slider{position:relative;background:linear-gradient(135deg,#EFF6FF 0%,#DBEAFE 100%);box-shadow:0 12px 30px rgba(0, 0, 0, 0.22);border-radius:12px;overflow:hidden;padding:20px;display:block !important;opacity:1 !important;visibility:visible !important;height:auto !important;}
   .ad-slider__viewport{overflow:hidden;}
   .ad-slider__track{display:flex;transition:transform 0.5s ease;}
   .ad-slide{min-width:100%;display:flex;gap:20px;align-items:center;position:relative;}
@@ -4227,15 +4260,24 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
   .ad-slider__counter{color:#475569;text-align:center;margin-top:8px;font-size:13px;}
 </style>
 <script>
-  var adIdx=0;var adTotal=10;
-  var adTrack=document.getElementById('adSliderTrack');
-  var adCounter=document.getElementById('adSliderCounter');
-  var adDots=document.getElementById('adSliderDots');
-  for(var i=0;i<adTotal;i++){var d=document.createElement('span');d.className='ad-slider__dot'+(i===0?' active':'');d.onclick=(function(n){return function(){adGo(n);};})(i);adDots.appendChild(d);}
-  function adGo(n){adIdx=n;if(adIdx<0)adIdx=adTotal-1;if(adIdx>=adTotal)adIdx=0;adTrack.style.transform='translateX(-'+(adIdx*100)+'%)';adCounter.textContent=String(adIdx+1).padStart(2,'0')+' / '+String(adTotal).padStart(2,'0');var dots=adDots.querySelectorAll('.ad-slider__dot');for(var i=0;i<dots.length;i++){dots[i].classList.toggle('active',i===adIdx);}}
-  function adSlide(dir){adGo(adIdx+dir);}
-  setInterval(function(){adGo(adIdx+1);},5000);
-</script>                <div class="projects__cta" style="margin-top: 24px !important; margin-bottom: 0 !important; padding-bottom: 0 !important;">
+  (function(){
+    var adIdx=0;var adTotal=10;
+    function initAdSlider(){
+      var adTrack=document.getElementById('adSliderTrack');
+      var adCounter=document.getElementById('adSliderCounter');
+      var adDots=document.getElementById('adSliderDots');
+      if(!adTrack||!adCounter||!adDots) return;
+      adDots.innerHTML='';
+      for(var i=0;i<adTotal;i++){var d=document.createElement('span');d.className='ad-slider__dot'+(i===0?' active':'');d.onclick=(function(n){return function(){adGo(n);};})(i);adDots.appendChild(d);}
+      function adGo(n){adIdx=n;if(adIdx<0)adIdx=adTotal-1;if(adIdx>=adTotal)adIdx=0;adTrack.style.transform='translateX(-'+(adIdx*100)+'%)';adCounter.textContent=String(adIdx+1).padStart(2,'0')+' / '+String(adTotal).padStart(2,'0');var dots=adDots.querySelectorAll('.ad-slider__dot');for(var i=0;i<dots.length;i++){dots[i].classList.toggle('active',i===adIdx);}}
+      window.adGo=adGo;
+      window.adSlide=function(dir){adGo(adIdx+dir);};
+      setInterval(function(){adGo(adIdx+1);},5000);
+    }
+    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initAdSlider);}else{initAdSlider();}
+  })();
+</script>
+                <div class="projects__cta" style="margin-top: 24px !important; margin-bottom: 0 !important; padding-bottom: 0 !important;">
                     <a href="projects.html" class="btn btn--primary btn--large" style="background:linear-gradient(90deg,#06236B 0%,#0C49D2 100%);color:#FFFFFF;border:none;box-shadow:0 6px 18px rgba(6,35,107,0.42);">More Projects <span aria-hidden="true">→</span></a>
                 </div>
             </div>
@@ -4262,14 +4304,52 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
           .ad-home-section-title{font-size:clamp(24px,3vw,32px);font-weight:700;color:#0f1f3d;margin:0 0 12px;line-height:1.25;}
           .ad-home-section-divider{width:48px;height:3px;background:linear-gradient(90deg,#0C49D2 0%,#4FB4FF 100%);border-radius:999px;margin:0 auto 16px;}
           .ad-home-section-desc{color:#5A6B7E;font-size:15px;max-width:720px;margin:0 auto;line-height:1.6;}
-          .ad-home-card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
-          @media(max-width:1024px){.ad-home-card-grid{grid-template-columns:repeat(3,1fr);gap:20px;}}
-          @media(max-width:768px){.ad-home-card-grid{grid-template-columns:repeat(2,1fr);gap:16px;}}
-          @media(max-width:480px){.ad-home-card-grid{grid-template-columns:1fr;gap:16px;}}
-          .ad-home-card{background:#FFFFFF;border:1px solid #DCE6F0;border-radius:12px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 4px 16px rgba(15,31,61,.06);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;position:relative;overflow:hidden;}
-          .ad-home-card::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,#0C49D2,#4FB4FF);opacity:0;transition:opacity .2s ease;}
-          .ad-home-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(15,31,61,.15);border-color:rgba(12, 73, 210, 0.35);}
-          .ad-home-card:hover::before{opacity:1;}
+          .trusted-marquee-wrapper{position:relative;margin-top:24px;}
+          .trusted-marquee-wrapper .marquee-row{position:relative;}
+          .trusted-marquee-wrapper .marquee-row__viewport{position:relative;overflow:hidden;}
+          .trusted-marquee-wrapper .marquee-row__offset{transform:translateX(var(--brick-offset,-120px));}
+          .trusted-marquee-wrapper .marquee-track{display:flex;gap:24px;width:max-content;padding-right:24px;will-change:transform;animation:trustedMarquee 32s linear infinite;}
+          .trusted-marquee-wrapper:hover .marquee-track,.trusted-marquee-wrapper:focus-within .marquee-track{animation-play-state:paused;}
+          .trusted-marquee-wrapper .marquee-row--offset .marquee-row__offset{--brick-offset:-120px;}
+          .trusted-marquee-wrapper .marquee-tile{flex:0 0 auto;width:240px;height:168px;background:#FFFFFF;border:1px solid #DCE6F0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 14px;box-shadow:0 6px 20px rgba(15,31,61,.08);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;overflow:hidden;}
+          .trusted-marquee-wrapper .marquee-tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,31,61,.14);border-color:rgba(12,73,210,.35);}
+          .trusted-marquee-wrapper .marquee-tile__logo{display:block;margin:0 auto 12px;width:auto;height:auto;max-width:200px;max-height:72px;object-fit:contain;}
+          .trusted-marquee-wrapper .marquee-tile__caption{font-size:12px;color:#475569;line-height:1.4;text-align:center;padding:0 8px;white-space:normal;}
+.trusted-marquee-wrapper .marquee-fade{position:absolute;top:0;bottom:0;width:56px;pointer-events:none;z-index:2;}
+.trusted-marquee-wrapper .marquee-fade--start{left:0;background:linear-gradient(to right,#D7EBF6 0%,rgba(215,235,246,0.55) 35%,rgba(215,235,246,0) 100%);}
+.trusted-marquee-wrapper .marquee-fade--end{right:0;background:linear-gradient(to left,#D7EBF6 0%,rgba(215,235,246,0.55) 35%,rgba(215,235,246,0) 100%);}
+          @media(max-width:1100px){
+            .trusted-marquee-wrapper .marquee-track{gap:20px;padding-right:20px;}
+            .trusted-marquee-wrapper .marquee-tile{width:220px;height:156px;padding:16px 12px 12px;}
+            .trusted-marquee-wrapper .marquee-tile__logo{max-width:170px;max-height:58px;margin-bottom:10px;}
+            .trusted-marquee-wrapper .marquee-tile__caption{font-size:11.5px;}
+            .trusted-marquee-wrapper .marquee-row--offset .marquee-row__offset{--brick-offset:-110px;}
+          }
+          @media(max-width:768px){
+            .trusted-marquee-wrapper .marquee-track{gap:16px;padding-right:16px;}
+            .trusted-marquee-wrapper .marquee-tile{width:200px;height:148px;padding:14px 10px 10px;border-radius:14px;}
+            .trusted-marquee-wrapper .marquee-tile__logo{max-width:150px;max-height:52px;margin-bottom:8px;}
+            .trusted-marquee-wrapper .marquee-tile__caption{font-size:11px;}
+            .trusted-marquee-wrapper .marquee-row--offset .marquee-row__offset{--brick-offset:-100px;}
+            .trusted-marquee-wrapper .marquee-fade{width:44px;}
+          }
+          @media(max-width:480px){
+            .trusted-marquee-wrapper .marquee-track{gap:12px;padding-right:12px;}
+            .trusted-marquee-wrapper .marquee-tile{width:176px;height:136px;padding:12px 8px 8px;border-radius:12px;}
+            .trusted-marquee-wrapper .marquee-tile__logo{max-width:130px;max-height:44px;margin-bottom:6px;}
+            .trusted-marquee-wrapper .marquee-tile__caption{font-size:10.5px;}
+            .trusted-marquee-wrapper .marquee-row--offset .marquee-row__offset{--brick-offset:-88px;}
+            .trusted-marquee-wrapper .marquee-fade{width:36px;}
+          }
+          @media(prefers-reduced-motion:reduce){
+            .trusted-marquee-wrapper .marquee-track{animation:none;transform:none;}
+            .trusted-marquee-wrapper .marquee-track .marquee-tile:nth-child(n+5){display:none;}
+            .trusted-marquee-wrapper .marquee-fade{display:none;}
+          }
+          @keyframes trustedMarquee{
+            from{transform:translate3d(0,0,0);}
+            to{transform:translate3d(-50%,0,0);}
+          }
           .ad-home-logo-box{height:72px;display:flex;align-items:center;justify-content:center;text-align:center;background:#FFFFFF;border-bottom:1px solid #E8EEF5;padding:8px 12px;overflow:hidden;width:100%;}
           .ad-home-logo-box svg{width:auto;height:auto;max-width:100%;max-height:46px;display:block;margin:0 auto;}
           .ad-home-logo-box img.ad-home-logo-img{max-height:45px;max-width:160px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;}
@@ -4283,13 +4363,45 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
           .ad-home-card-cat--software{background:#F0F9FA!important;color:#164e6b!important;border-color:#9EC8DA!important;}
           .ad-home-card-title{font-size:15px;font-weight:700;color:#0f1f3d;margin:0 0 6px;line-height:1.3;padding:0 16px;white-space:normal;overflow:visible;}
           .ad-home-card-desc{font-size:12.5px;color:#5A6B7E;margin:0 0 16px;line-height:1.5;display:block;-webkit-line-clamp:unset;line-clamp:unset;-webkit-box-orient:unset;overflow:visible;padding:0 16px;}
+.trusted-marquee-wrapper .marquee-tile--partner{width:260px;height:300px;padding:14px 14px 16px;}
+.trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box{height:96px;padding:10px 10px;overflow:visible;}
+.trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box img{max-width:100%;max-height:76px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;}
+.trusted-marquee-wrapper.projects-marquee-wrapper .marquee-tile--project{width:260px;height:300px;padding:14px 14px 16px;border-radius:16px;}
+.trusted-marquee-wrapper.projects-marquee-wrapper .marquee-tile--project .ad-home-logo-box{height:72px;padding:8px 10px;}
+.trusted-marquee-wrapper.projects-marquee-wrapper .marquee-tile--project .ad-home-logo-box img{max-width:80%;max-height:68px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;}
+.trusted-marquee-wrapper.projects-marquee-wrapper .marquee-tile--project .ad-home-card-cat{margin:10px 0 6px;padding:4px 10px;font-size:10px;}
+.trusted-marquee-wrapper.projects-marquee-wrapper .marquee-tile--project .ad-home-card-title{margin:0 0 4px;padding:0 14px;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;}
+.trusted-marquee-wrapper.projects-marquee-wrapper .marquee-tile--project .ad-home-card-desc{margin:0;padding:0 14px;font-size:11.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;}
+          @media(max-width:1100px){
+.trusted-marquee-wrapper .marquee-tile--partner, .trusted-marquee-wrapper.projects-marquee-wrapper .marquee-tile--project{width:240px;height:280px;padding:12px 12px 14px;}
+.trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box{height:96px;padding:10px 10px;overflow:visible;}
+.trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box img{max-width:100%;max-height:76px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;}
+.trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-cat{margin:10px 0 7px;padding:4px 9px;font-size:9.5px;}
+.trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-title{margin:0 0 3px;padding:0 12px;font-size:13px;-webkit-line-clamp:4;line-clamp:4;}
+.trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-desc{padding:0 12px;font-size:11px;line-height:1.35;}
+          }
+          @media(max-width:768px){
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner{width:220px;height:260px;padding:10px 10px 12px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box{height:64px;padding:8px 10px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box img{max-width:140px;max-height:40px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-cat{margin:9px 0 6px;padding:3px 8px;font-size:9px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-title{margin:0 0 3px;padding:0 12px;font-size:12px;-webkit-line-clamp:4;line-clamp:4;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-desc{padding:0 12px;font-size:10.5px;line-height:1.3;}
+          }
+          @media(max-width:480px){
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner{width:200px;height:240px;padding:8px 8px 10px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box{height:56px;padding:6px 8px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-logo-box img{max-width:120px;max-height:34px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-cat{margin:8px 0 5px;padding:3px 7px;font-size:8.5px;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-title{margin:0 0 2px;padding:0 10px;font-size:11.5px;-webkit-line-clamp:5;line-clamp:5;}
+            .trusted-marquee-wrapper .marquee-tile--project, .trusted-marquee-wrapper .marquee-tile--partner .ad-home-card-desc{padding:0 10px;font-size:10px;line-height:1.25;-webkit-line-clamp:2;line-clamp:2;}
+          }
           .ad-home-viewall{text-align:center;margin-top:48px;}
           .ad-home-viewall .btn{display:inline-block;padding:12px 28px;border-radius:10px;font-weight:600;text-decoration:none;transition:all .2s ease;}
           .ad-home-viewall .btn--primary{background:linear-gradient(90deg,#06236B 0%,#0C49D2 100%);color:#FFFFFF;border:1px solid transparent;box-shadow:0 6px 18px rgba(6, 35, 107, 0.35);}
           .ad-home-viewall .btn--primary:hover{background:linear-gradient(90deg,#051A52 0%,#0A3CB0 100%);border-color:transparent;color:#FFFFFF;transform:translateY(-2px);box-shadow:0 12px 24px rgba(6, 35, 107, 0.48);}
         </style>
 
-        <!-- PAST & PRESENT CUSTOMERS -->
         <section class="ad-home-customers" id="customers" aria-labelledby="customers-title">
           <div class="container">
             <div class="ad-home-section-header">
@@ -4298,37 +4410,94 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
               <div class="ad-home-section-divider"></div>
               <p class="ad-home-section-desc">Government agencies, educational institutions, and organizations across Malaysia that have partnered with Andal Dinamik since 2009.</p>
             </div>
-            <div class="ad-home-card-grid">
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/pba.png" alt="PBA logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--government">Government Agency</span>
-                <h3 class="ad-home-card-title">PBA (Penang Water Supply)</h3>
-                <p class="ad-home-card-desc">Water supply authority — ICT infrastructure &amp; security systems.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/jkr.png" alt="JKR logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--government">Government Agency</span>
-                <h3 class="ad-home-card-title">JKR (Public Works Dept)</h3>
-                <p class="ad-home-card-desc">Civil, electrical &amp; ICT project implementations.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/PLUS.png" alt="LLM logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--government">Government Agency</span>
-                <h3 class="ad-home-card-title">LLM (PLUS Highway)</h3>
-                <p class="ad-home-card-desc">Highway Authority — RFID, ANPR &amp; toll plaza systems.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/MADA (Muda Agricultural Development Authority).png" alt="MADA logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--government">Government Agency</span>
-                <h3 class="ad-home-card-title">MADA</h3>
-                <p class="ad-home-card-desc">Agricultural development — ICT &amp; surveillance systems.</p>
-              </article>
+            <div class="trusted-marquee-wrapper" aria-label="Government agencies and institution partners">
+              <div class="marquee-row">
+                <div class="marquee-row__viewport">
+                  <div class="marquee-track" aria-hidden="true">
+                    <div class="marquee-tile" role="listitem" aria-label="PBA (Perbadanan Bekalan Air Pulau Pinang Sdn Bhd)" title="PBA (Perbadanan Bekalan Air Pulau Pinang Sdn Bhd)">
+                      <img class="marquee-tile__logo" src="assets/images/principals/pba.png" alt="PBA" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">PBA</p>
+                    </div>
+                    <div class="marquee-tile" role="listitem" aria-label="JKR (Jabatan Kerja Raya)" title="JKR (Jabatan Kerja Raya)">
+                      <img class="marquee-tile__logo" src="assets/images/principals/jkr.png" alt="JKR" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">JKR</p>
+                    </div>
+                    <div class="marquee-tile" role="listitem" aria-label="Lembaga Lebuhraya Malaysia (LLM)" title="Lembaga Lebuhraya Malaysia (LLM)">
+                      <img class="marquee-tile__logo" src="assets/images/principals/Lembaga Lebuhraya Malaysia.jpg" alt="LLM" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">LLM</p>
+                    </div>
+                    <div class="marquee-tile" role="listitem" aria-label="PLUS Malaysia" title="PLUS Malaysia">
+                      <img class="marquee-tile__logo" src="assets/images/principals/PLUS.png" alt="PLUS Malaysia" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">PLUS</p>
+                    </div>
+                    <div class="marquee-tile" role="listitem" aria-label="PBA (Perbadanan Bekalan Air Pulau Pinang Sdn Bhd)" title="PBA (Perbadanan Bekalan Air Pulau Pinang Sdn Bhd)">
+                      <img class="marquee-tile__logo" src="assets/images/principals/pba.png" alt="PBA" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">PBA</p>
+                    </div>
+                    <div class="marquee-tile" role="listitem" aria-label="JKR (Jabatan Kerja Raya)" title="JKR (Jabatan Kerja Raya)">
+                      <img class="marquee-tile__logo" src="assets/images/principals/jkr.png" alt="JKR" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">JKR</p>
+                    </div>
+                    <div class="marquee-tile" role="listitem" aria-label="Lembaga Lebuhraya Malaysia (LLM)" title="Lembaga Lebuhraya Malaysia (LLM)">
+                      <img class="marquee-tile__logo" src="assets/images/principals/Lembaga Lebuhraya Malaysia.jpg" alt="LLM" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">LLM</p>
+                    </div>
+                    <div class="marquee-tile" role="listitem" aria-label="PLUS Malaysia" title="PLUS Malaysia">
+                      <img class="marquee-tile__logo" src="assets/images/principals/PLUS.png" alt="PLUS Malaysia" onerror="this.style.display='none';">
+                      <p class="marquee-tile__caption">PLUS</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="marquee-fade marquee-fade--start"></div>
+                <div class="marquee-fade marquee-fade--end"></div>
+              </div>
+              <div class="marquee-row marquee-row--offset">
+                <div class="marquee-row__viewport">
+                  <div class="marquee-row__offset">
+                    <div class="marquee-track" aria-hidden="true">
+                      <div class="marquee-tile" role="listitem" aria-label="MADA (Muda Agricultural Development Authority)" title="MADA (Muda Agricultural Development Authority)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/MADA (Muda Agricultural Development Authority).png" alt="MADA" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">MADA</p>
+                      </div>
+                      <div class="marquee-tile" role="listitem" aria-label="PDC (Penang Development Corporation)" title="PDC (Penang Development Corporation)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/PDC (Penang Development Corporation).jpg" alt="PDC" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">PDC</p>
+                      </div>
+                      <div class="marquee-tile" role="listitem" aria-label="LKIM (Lembaga Kemajuan Ikan Malaysia)" title="LKIM (Lembaga Kemajuan Ikan Malaysia)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/LKIM (Lembaga Kemajuan Ikan Malaysia).png" alt="LKIM" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">LKIM</p>
+                      </div>
+                      <div class="marquee-tile" role="listitem" aria-label="Zakat Pulau Pinang (ZPP)" title="Zakat Pulau Pinang (ZPP)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/Zakat Pulau Pinang.jpg" alt="Zakat Pulau Pinang" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">ZPP</p>
+                      </div>
+                      <div class="marquee-tile" role="listitem" aria-label="MADA (Muda Agricultural Development Authority)" title="MADA (Muda Agricultural Development Authority)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/MADA (Muda Agricultural Development Authority).png" alt="MADA" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">MADA</p>
+                      </div>
+                      <div class="marquee-tile" role="listitem" aria-label="PDC (Penang Development Corporation)" title="PDC (Penang Development Corporation)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/PDC (Penang Development Corporation).jpg" alt="PDC" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">PDC</p>
+                      </div>
+                      <div class="marquee-tile" role="listitem" aria-label="LKIM (Lembaga Kemajuan Ikan Malaysia)" title="LKIM (Lembaga Kemajuan Ikan Malaysia)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/LKIM (Lembaga Kemajuan Ikan Malaysia).png" alt="LKIM" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">LKIM</p>
+                      </div>
+                      <div class="marquee-tile" role="listitem" aria-label="Zakat Pulau Pinang (ZPP)" title="Zakat Pulau Pinang (ZPP)">
+                        <img class="marquee-tile__logo" src="assets/images/principals/Zakat Pulau Pinang.jpg" alt="Zakat Pulau Pinang" onerror="this.style.display='none';">
+                        <p class="marquee-tile__caption">ZPP</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="marquee-fade marquee-fade--start"></div>
+                <div class="marquee-fade marquee-fade--end"></div>
+              </div>
             </div>
             <div class="ad-home-viewall"><a href="track-record.html#panel-customers" class="btn btn--primary btn--large">View All Customers <span aria-hidden="true">→</span></a></div>
           </div>
         </section>
 
-        <!-- PROJECTS IMPLEMENTED -->
         <section class="ad-home-customers" id="home-projects" aria-labelledby="home-projects-title">
           <div class="container">
             <div class="ad-home-section-header">
@@ -4337,37 +4506,126 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
               <div class="ad-home-section-divider"></div>
               <p class="ad-home-section-desc">ICT, security, surveillance, and engineering projects completed for government and private clients across Malaysia.</p>
             </div>
-            <div class="ad-home-card-grid">
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/TERAS Teknologi - PLUS HIGHWAY.png" alt="PLUS Highway logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
-                <h3 class="ad-home-card-title">PLUS Highway — RFID &amp; ANPR</h3>
-                <p class="ad-home-card-desc">Double-antenna RFID lane enhancement, ANPR cameras &amp; civil loop works at NSE toll plazas.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/BANK NEGARA MALAYSIA.jpg" alt="Bank Negara Malaysia logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
-                <h3 class="ad-home-card-title">BNM — UPS Maintenance</h3>
-                <p class="ad-home-card-desc">Monthly preventive &amp; corrective maintenance of UPS &amp; electrical inspections.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/tnb.png" alt="TNB logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
-                <h3 class="ad-home-card-title">TNB — Hydro &amp; Fire Systems</h3>
-                <p class="ad-home-card-desc">Generator building materials &amp; fire-fighting system design &amp; installation.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/SUK.png" alt="SUK logo" style="max-height:56px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;" onerror="this.style.display='none';"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
-                <h3 class="ad-home-card-title">SUK Penang — CAT 6 &amp; E-Rating</h3>
-                <p class="ad-home-card-desc">Horizontal CAT 6 network cabling for E-Tanah &amp; E-Rating terminals.</p>
-              </article>
+            <div class="trusted-marquee-wrapper projects-marquee-wrapper" aria-label="Landmark projects delivered">
+              <div class="marquee-row">
+                <div class="marquee-row__viewport">
+                  <div class="marquee-track" aria-hidden="true">
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Suruhanjaya Syarikat Malaysia (SSM) — ELV Maintenance" title="Suruhanjaya Syarikat Malaysia (SSM) — ELV Maintenance">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/SSM (Suruhanjaya Syarikat Malaysia).png" alt="Suruhanjaya Syarikat Malaysia (SSM) logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">Suruhanjaya Syarikat Malaysia (SSM) — ELV Maintenance</h3>
+                      <p class="ad-home-card-desc">Preventive &amp; corrective ELV maintenance across 22 SSM offices nationwide.</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="TERAS Teknologi / PLUS Highway — RFID &amp; ANPR" title="TERAS Teknologi / PLUS Highway — RFID &amp; ANPR">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/TERAS Teknologi - PLUS HIGHWAY.png" alt="TERAS Teknologi / PLUS Highway logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">TERAS Teknologi / PLUS Highway — RFID &amp; ANPR</h3>
+                      <p class="ad-home-card-desc">RFID lane enhancement, ANPR cameras &amp; civil loop works at NSE toll plazas.</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Bank Negara Malaysia (BNM) Pulau Pinang — UPS Maintenance" title="Bank Negara Malaysia (BNM) Pulau Pinang — UPS Maintenance">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/BANK NEGARA MALAYSIA.jpg" alt="Bank Negara Malaysia (BNM) Pulau Pinang logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">Bank Negara Malaysia (BNM) Pulau Pinang — UPS Maintenance</h3>
+                      <p class="ad-home-card-desc">Monthly preventive &amp; corrective UPS maintenance and electrical inspections.</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Tenaga Nasional Berhad (TNB) — Hydro &amp; Fire Systems" title="Tenaga Nasional Berhad (TNB) — Hydro &amp; Fire Systems">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/tnb.png" alt="Tenaga Nasional Berhad (TNB) logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">Tenaga Nasional Berhad (TNB) — Hydro &amp; Fire Systems</h3>
+                      <p class="ad-home-card-desc">Hydro generator building materials &amp; fire-fighting system design at TNB GENCO Perai.</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Suruhanjaya Syarikat Malaysia (SSM) — ELV Maintenance" title="Suruhanjaya Syarikat Malaysia (SSM) — ELV Maintenance">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/SSM (Suruhanjaya Syarikat Malaysia).png" alt="Suruhanjaya Syarikat Malaysia (SSM) logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">Suruhanjaya Syarikat Malaysia (SSM) — ELV Maintenance</h3>
+                      <p class="ad-home-card-desc">Preventive &amp; corrective ELV maintenance across 22 SSM offices nationwide.</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="TERAS Teknologi / PLUS Highway — RFID &amp; ANPR" title="TERAS Teknologi / PLUS Highway — RFID &amp; ANPR">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/TERAS Teknologi - PLUS HIGHWAY.png" alt="TERAS Teknologi / PLUS Highway logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">TERAS Teknologi / PLUS Highway — RFID &amp; ANPR</h3>
+                      <p class="ad-home-card-desc">RFID lane enhancement, ANPR cameras &amp; civil loop works at NSE toll plazas.</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Bank Negara Malaysia (BNM) Pulau Pinang — UPS Maintenance" title="Bank Negara Malaysia (BNM) Pulau Pinang — UPS Maintenance">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/BANK NEGARA MALAYSIA.jpg" alt="Bank Negara Malaysia (BNM) Pulau Pinang logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">Bank Negara Malaysia (BNM) Pulau Pinang — UPS Maintenance</h3>
+                      <p class="ad-home-card-desc">Monthly preventive &amp; corrective UPS maintenance and electrical inspections.</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Tenaga Nasional Berhad (TNB) — Hydro &amp; Fire Systems" title="Tenaga Nasional Berhad (TNB) — Hydro &amp; Fire Systems">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/tnb.png" alt="Tenaga Nasional Berhad (TNB) logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                      <h3 class="ad-home-card-title">Tenaga Nasional Berhad (TNB) — Hydro &amp; Fire Systems</h3>
+                      <p class="ad-home-card-desc">Hydro generator building materials &amp; fire-fighting system design at TNB GENCO Perai.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="marquee-fade marquee-fade--start"></div>
+                <div class="marquee-fade marquee-fade--end"></div>
+              </div>
+              <div class="marquee-row marquee-row--offset">
+                <div class="marquee-row__viewport">
+                  <div class="marquee-row__offset">
+                    <div class="marquee-track" aria-hidden="true">
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) — CAT 6 &amp; E-Rating" title="Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) — CAT 6 &amp; E-Rating">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/SUK.png" alt="Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) — CAT 6 &amp; E-Rating</h3>
+                        <p class="ad-home-card-desc">Horizontal CAT 6 cabling for E-Tanah &amp; E-Rating terminals across Penang.</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Jabatan Kerja Raya (JKR) HQ &amp; Muzium Negeri Pulau Pinang — Digitization &amp; Kiosks" title="Jabatan Kerja Raya (JKR) HQ &amp; Muzium Negeri Pulau Pinang — Digitization &amp; Kiosks">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/jkr.png" alt="Jabatan Kerja Raya (JKR) logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">Jabatan Kerja Raya (JKR) HQ &amp; Muzium Negeri Pulau Pinang — Digitization &amp; Kiosks</h3>
+                        <p class="ad-home-card-desc">A0 as-built drawing scanning/indexing and interactive touchscreen kiosks.</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="SIRIM AMREC Kulim High Tech — Perimeter &amp; CCTV" title="SIRIM AMREC Kulim High Tech — Perimeter &amp; CCTV">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/SIRIM Berhad.jpg" alt="SIRIM AMREC Kulim High Tech logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">SIRIM AMREC Kulim High Tech — Perimeter &amp; CCTV</h3>
+                        <p class="ad-home-card-desc">Perimeter photo-beam security and indoor/outdoor CCTV systems.</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Jabatan Perikanan Malaysia (DOF) Kedah — 16-Camera CCTV" title="Jabatan Perikanan Malaysia (DOF) Kedah — 16-Camera CCTV">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Jabatan Perikanan Malaysia.png" alt="Jabatan Perikanan Malaysia (DOF) Kedah logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">Jabatan Perikanan Malaysia (DOF) Kedah — 16-Camera CCTV</h3>
+                        <p class="ad-home-card-desc">16-camera indoor/outdoor &amp; IR CCTV surveillance with remote monitoring.</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) — CAT 6 &amp; E-Rating" title="Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) — CAT 6 &amp; E-Rating">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/SUK.png" alt="Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">Pejabat Setiausaha Kerajaan Negeri Pulau Pinang (SUK) — CAT 6 &amp; E-Rating</h3>
+                        <p class="ad-home-card-desc">Horizontal CAT 6 cabling for E-Tanah &amp; E-Rating terminals across Penang.</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Jabatan Kerja Raya (JKR) HQ &amp; Muzium Negeri Pulau Pinang — Digitization &amp; Kiosks" title="Jabatan Kerja Raya (JKR) HQ &amp; Muzium Negeri Pulau Pinang — Digitization &amp; Kiosks">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/jkr.png" alt="Jabatan Kerja Raya (JKR) logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">Jabatan Kerja Raya (JKR) HQ &amp; Muzium Negeri Pulau Pinang — Digitization &amp; Kiosks</h3>
+                        <p class="ad-home-card-desc">A0 as-built drawing scanning/indexing and interactive touchscreen kiosks.</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="SIRIM AMREC Kulim High Tech — Perimeter &amp; CCTV" title="SIRIM AMREC Kulim High Tech — Perimeter &amp; CCTV">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/SIRIM Berhad.jpg" alt="SIRIM AMREC Kulim High Tech logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">SIRIM AMREC Kulim High Tech — Perimeter &amp; CCTV</h3>
+                        <p class="ad-home-card-desc">Perimeter photo-beam security and indoor/outdoor CCTV systems.</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--project" role="listitem" aria-label="Jabatan Perikanan Malaysia (DOF) Kedah — 16-Camera CCTV" title="Jabatan Perikanan Malaysia (DOF) Kedah — 16-Camera CCTV">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Jabatan Perikanan Malaysia.png" alt="Jabatan Perikanan Malaysia (DOF) Kedah logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--projects">Project Implemented</span>
+                        <h3 class="ad-home-card-title">Jabatan Perikanan Malaysia (DOF) Kedah — 16-Camera CCTV</h3>
+                        <p class="ad-home-card-desc">16-camera indoor/outdoor &amp; IR CCTV surveillance with remote monitoring.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="marquee-fade marquee-fade--start"></div>
+                <div class="marquee-fade marquee-fade--end"></div>
+              </div>
             </div>
             <div class="ad-home-viewall"><a href="track-record.html#panel-customers" class="btn btn--primary btn--large">View All Projects <span aria-hidden="true">→</span></a></div>
           </div>
         </section>
 
-        <!-- TECHNICAL PRINCIPALS -->
         <section class="ad-home-customers" id="partners" aria-labelledby="technical-principals-title">
           <div class="container">
             <div class="ad-home-section-header">
@@ -4376,83 +4634,123 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
               <div class="ad-home-section-divider"></div>
               <p class="ad-home-section-desc">Technology partners and technical principals spanning networking, compute, software, GIS, and specialized engineering platforms.</p>
             </div>
-            <div class="ad-home-card-grid">
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/Cisco-logo.png" alt="Cisco Systems" class="ad-home-logo-img" style="max-height:45px;max-width:160px;object-fit:contain;display:block;margin:0 auto;"></div>
-                <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
-                <h3 class="ad-home-card-title">Cisco Systems</h3>
-                <p class="ad-home-card-desc">Networking, security, collaboration &amp; data center infrastructure.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/ibm-logo.png" alt="IBM" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">IBM</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
-                <h3 class="ad-home-card-title">IBM</h3>
-                <p class="ad-home-card-desc">Enterprise hardware, mainframes, storage &amp; power systems.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/Intel-Logo.wine.png" alt="Intel" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">intel inside</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
-                <h3 class="ad-home-card-title">Intel</h3>
-                <p class="ad-home-card-desc">Processors, chipsets, FPGA, AI accelerators &amp; network silicon.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/dell.png" alt="Dell" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">DELL</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
-                <h3 class="ad-home-card-title">Dell</h3>
-                <p class="ad-home-card-desc">Servers, storage, workstations &amp; client computing solutions.</p>
-              </article>
+            <div class="trusted-marquee-wrapper partners-marquee-wrapper" aria-label="Our technology partners">
+              <div class="marquee-row">
+                <div class="marquee-row__viewport">
+                  <div class="marquee-track" aria-hidden="true">
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="ARCHIBUS" title="ARCHIBUS">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/ARCHIBUS.png" alt="ARCHIBUS logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">ARCHIBUS</h3>
+                      <p class="ad-home-card-desc">IWMS, space management &amp; facility management software</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Ingram Micro" title="Ingram Micro">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/Ingram Micro.jpg" alt="Ingram Micro logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">Ingram Micro</h3>
+                      <p class="ad-home-card-desc">Global technology distribution &amp; cloud marketplace</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="3M" title="3M">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/3M.png" alt="3M logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">3M</h3>
+                      <p class="ad-home-card-desc">Safety, industrial adhesives, abrasives &amp; filtration solutions</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Autodesk" title="Autodesk">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/Autodesk.png" alt="Autodesk logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">Autodesk</h3>
+                      <p class="ad-home-card-desc">AutoCAD, Revit, BIM 360 &amp; design/make software platform</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="ARCHIBUS" title="ARCHIBUS">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/ARCHIBUS.png" alt="ARCHIBUS logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">ARCHIBUS</h3>
+                      <p class="ad-home-card-desc">IWMS, space management &amp; facility management software</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Ingram Micro" title="Ingram Micro">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/Ingram Micro.jpg" alt="Ingram Micro logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">Ingram Micro</h3>
+                      <p class="ad-home-card-desc">Global technology distribution &amp; cloud marketplace</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="3M" title="3M">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/3M.png" alt="3M logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">3M</h3>
+                      <p class="ad-home-card-desc">Safety, industrial adhesives, abrasives &amp; filtration solutions</p>
+                    </div>
+                    <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Autodesk" title="Autodesk">
+                      <div class="ad-home-logo-box"><img src="assets/images/principals/Autodesk.png" alt="Autodesk logo" onerror="this.style.display='none';"></div>
+                      <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                      <h3 class="ad-home-card-title">Autodesk</h3>
+                      <p class="ad-home-card-desc">AutoCAD, Revit, BIM 360 &amp; design/make software platform</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="marquee-fade marquee-fade--start"></div>
+                <div class="marquee-fade marquee-fade--end"></div>
+              </div>
+              <div class="marquee-row marquee-row--offset">
+                <div class="marquee-row__viewport">
+                  <div class="marquee-row__offset">
+                    <div class="marquee-track" aria-hidden="true">
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Spinetix" title="Spinetix">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Spinetix.jpg" alt="Spinetix logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">Spinetix</h3>
+                        <p class="ad-home-card-desc">Digital signage players, CMS &amp; content authoring software</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Robotel" title="Robotel">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Robotel Blue Smile Logo.png" alt="Robotel logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">Robotel</h3>
+                        <p class="ad-home-card-desc">Language lab, multimedia classroom &amp; educational technology</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="JOS" title="JOS">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/JOS.png" alt="JOS logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">JOS</h3>
+                        <p class="ad-home-card-desc">Enterprise IT services, system integration &amp; managed services</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Canon" title="Canon">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Canon.png" alt="Canon logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">Canon</h3>
+                        <p class="ad-home-card-desc">Document solutions, production printing &amp; imaging systems</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Spinetix" title="Spinetix">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Spinetix.jpg" alt="Spinetix logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">Spinetix</h3>
+                        <p class="ad-home-card-desc">Digital signage players, CMS &amp; content authoring software</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Robotel" title="Robotel">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Robotel Blue Smile Logo.png" alt="Robotel logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">Robotel</h3>
+                        <p class="ad-home-card-desc">Language lab, multimedia classroom &amp; educational technology</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="JOS" title="JOS">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/JOS.png" alt="JOS logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">JOS</h3>
+                        <p class="ad-home-card-desc">Enterprise IT services, system integration &amp; managed services</p>
+                      </div>
+                      <div class="marquee-tile marquee-tile--partner" role="listitem" aria-label="Canon" title="Canon">
+                        <div class="ad-home-logo-box"><img src="assets/images/principals/Canon.png" alt="Canon logo" onerror="this.style.display='none';"></div>
+                        <span class="ad-home-card-cat ad-home-card-cat--principals">Partner / Principal</span>
+                        <h3 class="ad-home-card-title">Canon</h3>
+                        <p class="ad-home-card-desc">Document solutions, production printing &amp; imaging systems</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="marquee-fade marquee-fade--start"></div>
+                <div class="marquee-fade marquee-fade--end"></div>
+              </div>
             </div>
             <div class="ad-home-viewall"><a href="track-record.html#panel-partners" class="btn btn--primary btn--large">View All Principals <span aria-hidden="true">→</span></a></div>
-          </div>
-        </section>
-
-        <!-- QUALIFICATION AND CERTIFICATES -->
-        <section class="ad-home-customers" id="qualifications" aria-labelledby="qualifications-title" style="background:radial-gradient(ellipse 55% 45% at 88% 0%, rgba(79, 180, 255, 0.28) 0%, rgba(79, 180, 255, 0) 70%),linear-gradient(135deg, #06183F 0%, #0A2E7A 55%, #0C49D2 100%);border-top:2px solid rgba(79, 180, 255, 0.35);">
-          <div class="container">
-            <div class="ad-home-section-header">
-              <span class="ad-home-section-badge" style="background:rgba(79, 180, 255, 0.16);border:1px solid rgba(125, 211, 252, 0.45);color:#7DD3FC;">Qualification &amp; Certificates</span>
-              <h2 class="ad-home-section-title" id="qualifications-title" style="color:#ffffff;">Registrations, Licenses &amp; Accreditations</h2>
-              <div class="ad-home-section-divider"></div>
-              <p class="ad-home-section-desc" style="color:#e2e8f0;">Official statutory registrations, contractor grading, and industry credentials supporting our operations across Malaysia.</p>
-            </div>
-            <div class="ad-home-card-grid">
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/CIDB-MALAYSIA.png" alt="Construction Industry Development Board (CIDB) logo" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">CIDB</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--government">Contractor Registration</span>
-                <h3 class="ad-home-card-title">Construction Industry Development Board (CIDB)</h3>
-                <p class="ad-home-card-desc">Registered construction contractor accreditation across building, civil, and M&amp;E scopes.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/MOF.png" alt="Ministry of Finance (MOF) logo" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">MOF</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--government">Government Procurement</span>
-                <h3 class="ad-home-card-title">Ministry of Finance (MOF)</h3>
-                <p class="ad-home-card-desc">Registered supplier and service provider for public sector procurement.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/ST.png" alt="Energy Commission (ST) logo" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">ST</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--projects">Energy &amp; Electrical</span>
-                <h3 class="ad-home-card-title">Energy Commission (ST)</h3>
-                <p class="ad-home-card-desc">Suruhanjaya Tenaga certification for electrical works and regulatory compliance.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/tnb.png" alt="Tenaga Nasional Berhad (TNB) logo" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">TNB</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--projects">Utility Vendor</span>
-                <h3 class="ad-home-card-title">Tenaga Nasional Berhad (TNB)</h3>
-                <p class="ad-home-card-desc">Registered vendor for power-related supplies, engineering, and services.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/SSM (Suruhanjaya Syarikat Malaysia).png" alt="Companies Commission of Malaysia (SSM) logo" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">SSM</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--principals">Corporate Incorporation</span>
-                <h3 class="ad-home-card-title">Companies Commission of Malaysia (SSM)</h3>
-                <p class="ad-home-card-desc">Incorporated corporate entity registered under Suruhanjaya Syarikat Malaysia.</p>
-              </article>
-              <article class="ad-home-card">
-                <div class="ad-home-logo-box"><img src="assets/images/principals/NIOSH.png" alt="National Institute of Occupational Safety and Health (NIOSH) logo" class="ad-home-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="ad-home-logo-fallback">NIOSH</span></div>
-                <span class="ad-home-card-cat ad-home-card-cat--education">OSH Training &amp; Competency</span>
-                <h3 class="ad-home-card-title">NIOSH</h3>
-                <p class="ad-home-card-desc">EOSP (Expressway Operations Safety Passport) for highway safety compliance &amp; OSHC (Occupational Safety and Health Coordinator) for workplace safety coordination.</p>
-              </article>
-            </div>
           </div>
         </section>
 
@@ -4585,7 +4883,7 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                 </fieldset>
                 <div class="footer-inquiry__field footer-inquiry__field--full">
                   <label for="fi-message">Your message</label>
-                  <textarea id="fi-message" name="message" rows="4" placeholder="Tell us about your project…"></textarea>
+                  <textarea id="fi-message" name="message" rows="4" placeholder="Ready to move your project forward? Tell us how we can help."></textarea>
                 </div>
               </div>
               <div class="footer-inquiry__actions">
@@ -4651,7 +4949,6 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                   if(othersCheckbox.checked && othersInput) othersInput.focus();
                 });
               }
-              // TODO(owner): set data-web3forms-key on the form to a Web3Forms access key routed to enquiry@andaldinamik.com.my; until then, submissions fall back to the visitor's email app via mailto.
               function getConfig(){
                 return {
                   recipientEmail:form.dataset.inquiryRecipient||'enquiry@andaldinamik.com.my',
@@ -4827,7 +5124,7 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
                         </div>
                     </a>
                     <p class="footer__tagline">Engineering Excellence Delivered</p>
-                    <p class="footer__description">Malaysia's trusted partner for precision machining, custom fabrication, and industrial engineering solutions since 2004.</p>
+                    <p class="footer__description">Malaysia's trusted partner for engineering, technical services, and IT solutions since 2004.</p>
                     <div class="footer__contact">
                         <div class="footer__contact-item">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -4957,16 +5254,8 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
     </div>
 
     <script>
-/* ==========================================================================
-   Andal Dinamik - Main JavaScript
-   ========================================================================== */
-
 (function() {
   'use strict';
-
-  // ==========================================================================
-  // Utility Functions
-  // ==========================================================================
 
   const $ = (selector, context = document) => context.querySelector(selector);
   const $$ = (selector, context = document) => Array.from(context.querySelectorAll(selector));
@@ -4990,387 +5279,137 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
     };
   };
 
-  const isInViewport = (element, threshold = 0.1) => {
-    const rect = element.getBoundingClientRect();
-    return (
-      rect.top <= (window.innerHeight || document.documentElement.clientHeight) * (1 - threshold) &&
-      rect.bottom >= 0
-    );
-  };
-
-  // ==========================================================================
-  // Header & Navigation
-  // ==========================================================================
-
   class Header {
     constructor() {
       this.header = $('#header');
       this.navToggle = $('#navToggle');
       this.navMenu = $('#navMenu');
       this.navLinks = $$('.nav__link');
-      this.lastScrollY = window.scrollY;
+      this.isMenuOpen = false;
       this.init();
     }
 
     init() {
       if (!this.header) return;
-      
-      this.bindEvents();
+      window.addEventListener('scroll', throttle(() => this.handleScroll(), 100));
       this.handleScroll();
-    }
-
-    bindEvents() {
-      // Scroll handler
-      window.addEventListener('scroll', throttle(() => this.handleScroll(), 10), { passive: true });
-      
-      // Mobile menu toggle
       if (this.navToggle && this.navMenu) {
-        this.navToggle.addEventListener('click', () => this.toggleMobileMenu());
+        this.navToggle.addEventListener('click', () => this.toggleMenu());
       }
-      
-      // Close mobile menu on link click
       this.navLinks.forEach(link => {
-        link.addEventListener('click', () => this.closeMobileMenu());
+        link.addEventListener('click', (e) => this.handleNavClick(e, link));
       });
-      
-      // Close mobile menu on escape
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') this.closeMobileMenu();
-      });
-      
-      // Close mobile menu on click outside
-      document.addEventListener('click', (e) => {
-        if (this.navMenu?.classList.contains('active') && 
-            !this.navMenu.contains(e.target) && 
-            !this.navToggle?.contains(e.target)) {
-          this.closeMobileMenu();
-        }
-      });
+      document.addEventListener('click', (e) => this.handleOutsideClick(e));
+      document.addEventListener('keydown', (e) => this.handleKeyDown(e));
     }
 
     handleScroll() {
-      const currentScrollY = window.scrollY;
-      
-      // Add/remove scrolled class
-      if (currentScrollY > 10) {
-        this.header.classList.add('scrolled');
-      } else {
-        this.header.classList.remove('scrolled');
-      }
-      
-      this.lastScrollY = currentScrollY;
+      const scrollY = window.scrollY;
+      this.header.classList.toggle('scrolled', scrollY > 50);
     }
 
-    toggleMobileMenu() {
-      const isExpanded = this.navToggle.getAttribute('aria-expanded') === 'true';
-      
-      this.navToggle.setAttribute('aria-expanded', !isExpanded);
-      this.navMenu.classList.toggle('active');
-      document.body.style.overflow = isExpanded ? '' : 'hidden';
+    toggleMenu() {
+      this.isMenuOpen = !this.isMenuOpen;
+      this.navToggle.setAttribute('aria-expanded', this.isMenuOpen);
+      this.navMenu.classList.toggle('active', this.isMenuOpen);
+      document.body.style.overflow = this.isMenuOpen ? 'hidden' : '';
     }
 
-    closeMobileMenu() {
+    closeMenu() {
+      this.isMenuOpen = false;
       this.navToggle.setAttribute('aria-expanded', 'false');
       this.navMenu.classList.remove('active');
       document.body.style.overflow = '';
     }
-  }
 
-  // ==========================================================================
-  // Smooth Scroll
-  // ==========================================================================
-
-  class SmoothScroll {
-    constructor() {
-      this.init();
-    }
-
-    init() {
-      document.addEventListener('click', (e) => {
-        const link = e.target.closest('a[href^="#"]');
-        if (!link) return;
-        
-        const href = link.getAttribute('href');
-        if (href === '#') return;
-        
-        const target = document.querySelector(href);
-        if (!target) return;
-        
-        e.preventDefault();
-        
-        const headerHeight = $('#header')?.offsetHeight || 80;
-        const targetPosition = target.getBoundingClientRect().top + window.scrollY - headerHeight;
-        
-        window.scrollTo({
-          top: targetPosition,
-          behavior: 'smooth'
-        });
-        
-        // Update URL without scrolling
-        history.pushState(null, '', href);
-        
-        // Focus target for accessibility
-        target.setAttribute('tabindex', '-1');
-        target.focus({ preventScroll: true });
-      });
-    }
-  }
-
-  // ==========================================================================
-  // Hero Stats Counter
-  // ==========================================================================
-
-  // Calculate years of experience dynamically from founding year 2009
-  const YEARS_EXPERIENCE = new Date().getFullYear() - 2009;
-
-  // Set initial values immediately on DOMContentLoaded to prevent flash
-  document.addEventListener('DOMContentLoaded', () => {
-    const yearsEl = $('#years-experience');
-    const heroYearsText = $('#hero-years-text');
-    if (yearsEl) yearsEl.textContent = YEARS_EXPERIENCE.toLocaleString();
-    if (heroYearsText) heroYearsText.textContent = YEARS_EXPERIENCE;
-  });
-
-  class Counter {
-    constructor() {
-      this.counters = $$('.hero__stat-number');
-      this.observed = new Set();
-      this.init();
-    }
-
-    init() {
-      if (this.counters.length === 0) return;
-      
-      // Set dynamic target for Years Experience counter
-      const yearsCounter = $('#years-experience');
-      if (yearsCounter) {
-        yearsCounter.dataset.count = YEARS_EXPERIENCE;
+    handleNavClick(e, link) {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        const target = $(href);
+        if (target) {
+          e.preventDefault();
+          const headerHeight = this.header.offsetHeight;
+          const targetPosition = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+          window.scrollTo({ top: Math.max(0, targetPosition), behavior: 'smooth' });
+          this.closeMenu();
+        }
       }
-      
+    }
+
+    handleOutsideClick(e) {
+      if (this.isMenuOpen && !this.navMenu.contains(e.target) && !this.navToggle.contains(e.target)) {
+        this.closeMenu();
+      }
+    }
+
+    handleKeyDown(e) {
+      if (e.key === 'Escape' && this.isMenuOpen) {
+        this.closeMenu();
+      }
+    }
+  }
+
+  class CounterAnimation {
+    constructor() {
+      this.counters = $$('[data-count]');
+      this.experienceCounter = $('#years-experience');
+      this.hasAnimated = false;
+      this.init();
+    }
+
+    init() {
+      if (this.counters.length === 0 && !this.experienceCounter) return;
+      this.calculateExperienceYears();
+      this.setupObserver();
+    }
+
+    calculateExperienceYears() {
+      if (!this.experienceCounter) return;
+      const startYear = parseInt(this.experienceCounter.getAttribute('data-start-year')) || 2009;
+      const currentYear = new Date().getFullYear();
+      const years = Math.max(1, currentYear - startYear);
+      this.experienceCounter.setAttribute('data-count', years);
+      const heroYearsText = $('#hero-years-text');
+      if (heroYearsText) heroYearsText.textContent = years;
+    }
+
+    setupObserver() {
+      const options = { threshold: 0.2, rootMargin: '0px 0px -50px 0px' };
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-          if (entry.isIntersecting && !this.observed.has(entry.target)) {
-            this.observed.add(entry.target);
-            this.animateCounter(entry.target);
+          if (entry.isIntersecting && !this.hasAnimated) {
+            this.hasAnimated = true;
+            this.animateAllCounters();
+            observer.disconnect();
           }
         });
-      }, { threshold: 0.5 });
-      
-      this.counters.forEach(counter => observer.observe(counter));
+      }, options);
+      const heroStats = $('.hero__stats');
+      if (heroStats) observer.observe(heroStats);
     }
 
-    animateCounter(element) {
-      const target = parseInt(element.dataset.count, 10);
+    animateAllCounters() {
+      const allCounters = [...this.counters];
+      if (this.experienceCounter && !allCounters.includes(this.experienceCounter)) {
+        allCounters.push(this.experienceCounter);
+      }
+      allCounters.forEach(counter => this.animateCounter(counter));
+    }
+
+    animateCounter(counter) {
+      const target = parseInt(counter.getAttribute('data-count'));
+      const suffix = counter.getAttribute('data-suffix') || '';
       const duration = 2000;
       const startTime = performance.now();
-      
-      const updateCounter = (currentTime) => {
+      const update = (currentTime) => {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        
-        // Easing function
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const current = Math.floor(eased * target);
-        
-        element.textContent = current.toLocaleString() + (element.dataset.suffix || '');
-        
-        if (progress < 1) {
-          requestAnimationFrame(updateCounter);
-        } else {
-          element.textContent = target.toLocaleString() + (element.dataset.suffix || '');
-        }
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const currentValue = Math.round(eased * target);
+        counter.textContent = currentValue + suffix;
+        if (progress < 1) requestAnimationFrame(update);
       };
-      
-      requestAnimationFrame(updateCounter);
-    }
-  }
-
-  // ==========================================================================
-  // Project Filtering
-  // ==========================================================================
-
-  // Hero Background Mesh (canvas fallback for hero-mesh-bg.mp4)
-  // ==========================================================================
-
-  class HeroMesh {
-    constructor() {
-      this.canvas = $('#heroMeshCanvas');
-      this.hero = this.canvas ? this.canvas.closest('.hero') : null;
-      this.video = this.hero ? this.hero.querySelector('.hero__bg-video') : null;
-      this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
-      this.particles = [];
-      this.width = 0;
-      this.height = 0;
-      this.rafId = null;
-      this.running = false;
-      this.inView = true;
-      this.videoActive = false;
-      this.mouse = { x: null, y: null };
-      this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.init();
-    }
-
-    init() {
-      if (!this.canvas || !this.hero || !this.ctx) return;
-
-      this.setupVideo();
-      this.bindEvents();
-      this.resize();
-
-      // Respect reduced-motion: draw a single static mesh frame, no loop
-      if (this.reducedMotion) {
-        this.draw();
-        return;
-      }
-      this.start();
-    }
-
-    setupVideo() {
-      if (!this.video) return;
-
-      // Once the clip is actually playing, fade it in over the canvas and stop animating
-      this.video.addEventListener('playing', () => {
-        this.videoActive = true;
-        this.hero.classList.add('hero--video-active');
-        this.stop();
-      });
-
-      // Missing/unplayable file (e.g. mp4 not dropped in yet): hide video, keep canvas mesh
-      this.video.addEventListener('error', () => {
-        this.video.style.display = 'none';
-      }, true);
-
-      if (this.reducedMotion) {
-        this.video.removeAttribute('autoplay');
-        this.video.pause();
-        return;
-      }
-
-      const playPromise = this.video.play();
-      if (playPromise) playPromise.catch(() => {});
-    }
-
-    bindEvents() {
-      window.addEventListener('resize', debounce(() => {
-        this.resize();
-        if (this.reducedMotion) this.draw();
-      }, 150), { passive: true });
-
-      this.hero.addEventListener('mousemove', (e) => {
-        const rect = this.canvas.getBoundingClientRect();
-        this.mouse.x = e.clientX - rect.left;
-        this.mouse.y = e.clientY - rect.top;
-      }, { passive: true });
-
-      this.hero.addEventListener('mouseleave', () => {
-        this.mouse.x = null;
-        this.mouse.y = null;
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) this.stop();
-        else if (this.inView && !this.reducedMotion) this.start();
-      });
-
-      new IntersectionObserver((entries) => {
-        this.inView = entries[0].isIntersecting;
-        if (this.inView && !document.hidden && !this.reducedMotion) this.start();
-        else this.stop();
-      }, { threshold: 0 }).observe(this.hero);
-    }
-
-    resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      this.width = this.hero.clientWidth;
-      this.height = this.hero.clientHeight;
-      this.canvas.width = Math.floor(this.width * dpr);
-      this.canvas.height = Math.floor(this.height * dpr);
-      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.linkDistance = this.width < 640 ? 95 : 130;
-      this.seedParticles();
-    }
-
-    seedParticles() {
-      const count = Math.max(30, Math.min(85, Math.round((this.width * this.height) / 20000)));
-      this.particles = Array.from({ length: count }, () => ({
-        x: Math.random() * this.width,
-        y: Math.random() * this.height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
-        r: 0.8 + Math.random() * 1.4,
-        gold: Math.random() < 0.12
-      }));
-    }
-
-    draw() {
-      const ctx = this.ctx;
-      const particles = this.particles;
-      ctx.clearRect(0, 0, this.width, this.height);
-
-      ctx.lineWidth = 1;
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        for (let j = i + 1; j < particles.length; j++) {
-          const q = particles[j];
-          const dx = p.x - q.x;
-          const dy = p.y - q.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < this.linkDistance) {
-            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / this.linkDistance) * 0.32})`;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.stroke();
-          }
-        }
-
-        if (this.mouse.x !== null) {
-          const dist = Math.hypot(p.x - this.mouse.x, p.y - this.mouse.y);
-          if (dist < 170) {
-            ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - dist / 170) * 0.45})`;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(this.mouse.x, this.mouse.y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      particles.forEach((p) => {
-        ctx.fillStyle = 'rgba(125, 211, 252, 0.10)';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = p.gold ? 'rgba(232, 184, 90, 0.9)' : 'rgba(147, 197, 253, 0.85)';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    step() {
-      if (!this.running) return;
-      this.particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > this.width) p.vx *= -1;
-        if (p.y < 0 || p.y > this.height) p.vy *= -1;
-      });
-      this.draw();
-      if (this.running) this.rafId = requestAnimationFrame(() => this.step());
-    }
-
-    start() {
-      if (this.running || this.videoActive || this.reducedMotion) return;
-      this.running = true;
-      this.rafId = requestAnimationFrame(() => this.step());
-    }
-
-    stop() {
-      this.running = false;
-      if (this.rafId) cancelAnimationFrame(this.rafId);
-      this.rafId = null;
+      requestAnimationFrame(update);
     }
   }
 
@@ -5382,608 +5421,702 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
     }
 
     init() {
-      if (this.filterButtons.length === 0) return;
-      
+      if (this.filterButtons.length === 0 || this.projectCards.length === 0) return;
       this.filterButtons.forEach(btn => {
-        btn.addEventListener('click', () => this.filter(btn.dataset.filter, btn));
+        btn.addEventListener('click', () => this.handleFilterClick(btn));
       });
     }
 
-    filter(category, activeButton) {
-      // Update active button
-      this.filterButtons.forEach(btn => {
-        btn.classList.remove('active');
-        btn.setAttribute('aria-selected', 'false');
-      });
-      activeButton.classList.add('active');
-      activeButton.setAttribute('aria-selected', 'true');
-      
-      // Filter cards with animation
-      this.projectCards.forEach((card, index) => {
-        const cardCategory = card.dataset.category;
-        const shouldShow = category === 'all' || cardCategory === category;
-        
+    handleFilterClick(btn) {
+      const filter = btn.getAttribute('data-filter');
+      this.filterButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      this.projectCards.forEach(card => {
+        const category = card.getAttribute('data-category');
+        const shouldShow = filter === 'all' || category === filter;
         if (shouldShow) {
-          card.style.display = 'block';
-          card.style.animation = `fadeInUp 0.4s ease ${index * 50}ms forwards`;
-          card.style.opacity = '0';
+          card.style.display = '';
+          card.classList.remove('filtered-out');
+          setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'scale(1)'; }, 10);
         } else {
-          card.style.animation = 'fadeInUp 0.3s ease reverse forwards';
-          setTimeout(() => {
-            card.style.display = 'none';
-          }, 300);
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0.95)';
+          card.classList.add('filtered-out');
+          setTimeout(() => { if (card.classList.contains('filtered-out')) card.style.display = 'none'; }, 300);
         }
       });
     }
   }
-
-  // ==========================================================================
-  // Scroll Animations
-  // ==========================================================================
-
-  class ScrollAnimations {
-    constructor() {
-      this.selector = [
-        '.scroll-reveal',
-        '.section-header',
-        '.ad-home-section-header',
-        '.projects-section-header',
-        '.page-hero__content',
-        '.profile-intro__portrait',
-        '.profile-intro__content',
-        '.professional-profile__card',
-        '.resume-section__placeholder',
-        '.project-detail__header',
-        '.project-detail__image',
-        '.project-detail__description',
-        '.expertise-card',
-        '.qualification-card',
-        '.experience-card',
-        '.project-card',
-        '.ad-home-card',
-        '.tr-card',
-        '.tr-slide-header',
-        '.about__text-block',
-        '.about__feature',
-        '.service-card',
-        '.leader-card',
-        '.partner-card',
-        '.contact__item'
-      ].join(', ');
-      // Never animate sticky/fixed chrome, the hero, sliders/carousels, dialogs, or the footer
-      this.excludeSelector = '.header, .footer, .hero, .ad-slider, .ad-capability-marquee, [role="dialog"], .modal, dialog';
-      this.elements = new Set();
-      this.timers = new WeakMap();
-      this.observer = null;
-      this.init();
-    }
-
-    init() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (!('IntersectionObserver' in window)) return;
-
-      // Gate the hidden state behind this class so no-JS/reduced-motion stays visible
-      document.documentElement.classList.add('scroll-reveal-enabled');
-
-      this.observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => this.toggle(entry.target, entry.isIntersecting));
-      }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
-
-      this.tagElements(document);
-      this.observeMutations();
-    }
-
-    isExcluded(el) {
-      if (el.closest(this.excludeSelector)) return true;
-      if (Array.from(el.classList).some((c) => c.startsWith('animate-'))) return true;
-      const position = window.getComputedStyle(el).position;
-      return position === 'fixed' || position === 'sticky';
-    }
-
-    collect(root) {
-      const matches = Array.from(root.querySelectorAll(this.selector));
-      if (root !== document && root.matches && root.matches(this.selector)) matches.unshift(root);
-      return matches
-        .filter((el) => !this.isExcluded(el) && !this.elements.has(el))
-        // Keep only outermost matches so nested targets don't double-transform
-        .filter((el, _index, arr) =>
-          !arr.some((other) => other !== el && other.contains(el)) &&
-          !Array.from(this.elements).some((other) => other.contains(el)));
-    }
-
-    tagElements(root) {
-      const targets = this.collect(root);
-      if (!targets.length) return;
-
-      targets.forEach((el) => {
-        this.elements.add(el);
-        el.classList.add('scroll-reveal');
-        el.dataset.revealState = 'hidden';
-        el.addEventListener('transitionend', (e) => {
-          if (e.propertyName === 'opacity') this.settle(el);
-        });
-        this.observer.observe(el);
-
-        // Above the fold on load: reveal synchronously so the top never looks blank
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom > 0 && rect.top < window.innerHeight) this.show(el);
-      });
-
-      this.applyStaggerDelays(targets);
-    }
-
-    applyStaggerDelays(targets) {
-      const byParent = new Map();
-      targets.forEach((el) => {
-        const siblings = byParent.get(el.parentElement) || [];
-        siblings.push(el);
-        byParent.set(el.parentElement, siblings);
-      });
-      byParent.forEach((siblings) => {
-        siblings.forEach((el, index) => {
-          if (index > 0) el.style.setProperty('--reveal-delay', `${Math.min(index * 70, 280)}ms`);
-        });
-      });
-    }
-
-    toggle(el, intersecting) {
-      if (intersecting) this.show(el);
-      else this.hide(el);
-    }
-
-    show(el) {
-      if (el.dataset.revealState === 'settled') {
-        // Re-arm the hidden state, then flush styles so the fade-in transitions
-        el.classList.add('scroll-reveal');
-        void el.offsetWidth;
-        el.dataset.revealState = 'hidden';
-      }
-      el.classList.add('is-visible');
-      el.dataset.revealState = 'visible';
-      clearTimeout(this.timers.get(el));
-      // Safety net for entrances that never paint a transition (above the fold)
-      this.timers.set(el, setTimeout(() => this.settle(el), 1000));
-    }
-
-    hide(el) {
-      clearTimeout(this.timers.get(el));
-      if (el.dataset.revealState === 'settled') {
-        // Settled elements carry no reveal classes; re-adding the hidden
-        // state transitions them out (pre-change style is their natural one)
-        el.classList.add('scroll-reveal');
-        void el.offsetWidth;
-      }
-      el.classList.remove('is-visible');
-      el.dataset.revealState = 'hidden';
-    }
-
-    settle(el) {
-      if (el.dataset.revealState !== 'visible' || !el.classList.contains('is-visible')) return;
-      clearTimeout(this.timers.get(el));
-      // Entrance finished: drop reveal classes so the element's own
-      // transitions/hover effects behave exactly as before
-      el.classList.remove('is-visible', 'scroll-reveal');
-      el.dataset.revealState = 'settled';
-    }
-
-    observeMutations() {
-      // Pick up dynamically rendered cards (e.g. track-record grids, filters)
-      const mutationObserver = new MutationObserver((mutations) => {
-        this.elements.forEach((el) => {
-          if (!el.isConnected) {
-            this.observer.unobserve(el);
-            this.elements.delete(el);
-          }
-        });
-        mutations.forEach((mutation) => {
-          mutation.addedNodes.forEach((node) => {
-            if (node.nodeType === 1) this.tagElements(node);
-          });
-        });
-      });
-      mutationObserver.observe(document.body, { childList: true, subtree: true });
-    }
-  }
-
-
-  // ==========================================================================
-  // Contact Form
-  // ==========================================================================
 
   class ContactForm {
     constructor() {
       this.form = $('#contactForm');
       this.statusEl = $('#formStatus');
-      this.fields = {
-        firstName: { el: $('#firstName'), error: $('#firstNameError'), validate: this.validateName },
-        lastName: { el: $('#lastName'), error: $('#lastNameError'), validate: this.validateName },
-        email: { el: $('#email'), error: $('#emailError'), validate: this.validateEmail },
-        phone: { el: $('#phone'), error: $('#phoneError'), validate: this.validatePhone },
-        service: { el: $('#service'), error: $('#serviceError'), validate: this.validateRequired },
-        message: { el: $('#message'), error: $('#messageError'), validate: this.validateMessage },
-        privacy: { el: $('#privacy'), error: $('#privacyError'), validate: this.validateCheckbox }
-      };
+      this.submitBtn = $('#submitBtn');
       this.init();
     }
 
     init() {
       if (!this.form) return;
-      
-      // Real-time validation
-      Object.values(this.fields).forEach(({ el, validate }) => {
-        if (!el) return;
-        
-        el.addEventListener('blur', () => this.validateField(el));
-        el.addEventListener('input', () => this.clearError(el));
-        
-        if (el.type === 'checkbox') {
-          el.addEventListener('change', () => this.validateField(el));
-        }
-      });
-      
-      // Form submission
       this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+      $$('input, select, textarea', this.form).forEach(field => {
+        field.addEventListener('blur', () => this.validateField(field));
+        field.addEventListener('input', () => this.clearError(field));
+      });
     }
 
     validateField(field) {
-      const fieldData = Object.values(this.fields).find(f => f.el === field);
-      if (!fieldData || !fieldData.validate) return true;
-      
-      const isValid = fieldData.validate(field);
-      this.toggleError(field, fieldData.error, isValid);
-      return isValid;
-    }
-
-    validateAll() {
+      const id = field.id;
+      const value = field.value.trim();
+      const errorEl = $(`#${id}Error`);
       let isValid = true;
-      
-      Object.values(this.fields).forEach(({ el, error, validate }) => {
-        if (!el || !validate) return;
-        const fieldValid = validate(el);
-        this.toggleError(el, error, fieldValid);
-        if (!fieldValid) isValid = false;
-      });
-      
+      let errorMessage = '';
+      if (field.hasAttribute('required') && !value) { isValid = false; errorMessage = 'This field is required'; }
+      else if (id === 'email' && value && !this.isValidEmail(value)) { isValid = false; errorMessage = 'Please enter a valid email address'; }
+      else if (id === 'phone' && value && !this.isValidPhone(value)) { isValid = false; errorMessage = 'Please enter a valid phone number'; }
+      else if (field.type === 'checkbox' && field.hasAttribute('required') && !field.checked) { isValid = false; errorMessage = 'You must agree to the privacy policy'; }
+      if (!isValid) this.showError(field, errorEl, errorMessage);
+      else this.clearError(field);
       return isValid;
     }
 
-    toggleError(field, errorEl, isValid) {
-      field.classList.toggle('error', !isValid);
-      if (errorEl) {
-        errorEl.classList.toggle('visible', !isValid);
-      }
+    showError(field, errorEl, message) {
+      field.classList.add('error');
+      if (errorEl) { errorEl.textContent = message; errorEl.classList.add('visible'); }
     }
 
     clearError(field) {
       field.classList.remove('error');
-      const fieldData = Object.values(this.fields).find(f => f.el === field);
-      if (fieldData?.error) {
-        fieldData.error.classList.remove('visible');
-      }
+      const errorEl = $(`#${field.id}Error`);
+      if (errorEl) { errorEl.textContent = ''; errorEl.classList.remove('visible'); }
     }
 
-    // Validation methods
-    validateName(field) {
-      const value = field.value.trim();
-      return value.length >= 2 && /^[a-zA-Z\s'-]+$/.test(value);
-    }
+    isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+    isValidPhone(phone) { return /^[\d\s\-\+\(\)]{8,20}$/.test(phone); }
 
-    validateEmail(field) {
-      const value = field.value.trim();
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-    }
-
-    validatePhone(field) {
-      const value = field.value.trim();
-      return /^[\d\s\-+()]{10,}$/.test(value);
-    }
-
-    validateRequired(field) {
-      return field.value.trim() !== '';
-    }
-
-    validateMessage(field) {
-      const value = field.value.trim();
-      return value.length >= 20;
-    }
-
-    validateCheckbox(field) {
-      return field.checked;
-    }
-
-    handleSubmit(e) {
+    async handleSubmit(e) {
       e.preventDefault();
-      
-      if (!this.validateAll()) {
-        this.showStatus('Please fix the errors above and try again.', 'error');
+      const fields = $$('input, select, textarea', this.form);
+      let isFormValid = true;
+      fields.forEach(field => { if (!this.validateField(field)) isFormValid = false; });
+      if (!isFormValid) {
+        this.showStatus('Please fill in all required fields correctly.', 'error');
+        const firstError = $('.error', this.form);
+        if (firstError) firstError.focus();
         return;
       }
-      
-      // Show loading state
-      const submitBtn = this.form.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 100" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/></svg> Sending...';
-      
-      // Simulate form submission (replace with actual endpoint)
-      this.submitForm()
-        .then(() => {
-          this.showStatus('Thank you for your enquiry! We will contact you within 24 hours.', 'success');
-          this.form.reset();
-        })
-        .catch(() => {
-          this.showStatus('Something went wrong. Please try again or contact us directly.', 'error');
-        })
-        .finally(() => {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalText;
-        });
+      this.setSubmitting(true);
+      const formData = new FormData(this.form);
+      const data = Object.fromEntries(formData.entries());
+      try {
+        await this.simulateSubmission(data);
+        this.showStatus('Thank you for your inquiry! Our team will contact you within 24 hours.', 'success');
+        this.form.reset();
+      } catch (error) {
+        this.showStatus('Sorry, there was an error sending your message. Please try again or email us directly.', 'error');
+      } finally {
+        this.setSubmitting(false);
+      }
     }
 
-    submitForm() {
-      // Simulate API call
-      return new Promise((resolve) => {
-        setTimeout(resolve, 1500);
-      });
+    simulateSubmission(data) {
+      return new Promise((resolve) => setTimeout(() => { console.log('Form submitted:', data); resolve(); }, 1500));
+    }
+
+    setSubmitting(submitting) {
+      if (this.submitBtn) {
+        this.submitBtn.disabled = submitting;
+        this.submitBtn.innerHTML = submitting
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10"/></svg> Sending...'
+          : 'Send Message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+      }
     }
 
     showStatus(message, type) {
+      if (!this.statusEl) return;
       this.statusEl.textContent = message;
       this.statusEl.className = `form__status ${type}`;
       this.statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
-  // ==========================================================================
-  // Scroll to Top
-  // ==========================================================================
-
   class ScrollToTop {
-    constructor() {
-      this.button = $('#scrollToTop');
-      this.init();
-    }
-
+    constructor() { this.button = $('#scrollToTop'); this.init(); }
     init() {
       if (!this.button) return;
-      
-      window.addEventListener('scroll', throttle(() => this.toggleVisibility(), 100), { passive: true });
+      window.addEventListener('scroll', throttle(() => this.toggleVisibility(), 100));
       this.button.addEventListener('click', () => this.scrollToTop());
     }
+    toggleVisibility() { this.button.classList.toggle('visible', window.scrollY > 500); }
+    scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  }
 
-    toggleVisibility() {
-      if (window.scrollY > 300) {
-        this.button.hidden = false;
-        requestAnimationFrame(() => this.button.classList.add('visible'));
-      } else {
-        this.button.classList.remove('visible');
-        setTimeout(() => {
-          if (!this.button.classList.contains('visible')) {
-            this.button.hidden = true;
+  class SmoothScroll {
+    constructor() { this.init(); }
+    init() {
+      $$('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', (e) => {
+          const href = anchor.getAttribute('href');
+          if (href === '#') return;
+          const target = $(href);
+          if (target) {
+            e.preventDefault();
+            const headerHeight = $('#header')?.offsetHeight || 80;
+            const targetPosition = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+            window.scrollTo({ top: Math.max(0, targetPosition), behavior: 'smooth' });
           }
-        }, 300);
-      }
-    }
-
-    scrollToTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
     }
   }
 
-  // ==========================================================================
-  // Active Navigation Link
-  // ==========================================================================
+  class DynamicYear {
+    constructor() { this.yearEl = $('#year'); this.init(); }
+    init() { if (this.yearEl) this.yearEl.textContent = new Date().getFullYear(); }
+  }
 
   class ActiveNavLink {
+    constructor() { this.sections = $$('section[id]'); this.navLinks = $$('.nav__link'); this.init(); }
+    init() {
+      if (this.sections.length === 0 || this.navLinks.length === 0) return;
+      window.addEventListener('scroll', throttle(() => this.updateActiveLink(), 150));
+      this.updateActiveLink();
+    }
+    updateActiveLink() {
+      const scrollPosition = window.scrollY + 120;
+      let currentSection = '';
+      this.sections.forEach(section => {
+        const top = section.offsetTop;
+        const height = section.offsetHeight;
+        if (scrollPosition >= top && scrollPosition < top + height) currentSection = section.getAttribute('id');
+      });
+      this.navLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        link.classList.toggle('active', href === `#${currentSection}`);
+      });
+    }
+  }
+
+  class TopologyDiagram {
     constructor() {
-      this.sections = $$('section[id]');
-      this.navLinks = $$('.nav__link[href^="#"]');
+      this.wrap = $('.topology-wrap');
+      this.svg = $('.topology');
+      this.nodes = $$('.topology__node');
+      this.lines = $$('.topology__line');
+      this.pulses = $$('.topology__pulse');
+      this.info = $('#topologyInfo');
+      this.infoTitle = $('#infoTitle');
+      this.infoCaps = $('#infoCaps');
+      this.activeNode = null;
+      this.cycleTimer = null;
+      this.cycleIndex = 0;
+      this.nodeData = {
+        'hub': { title: 'Integrated Solutions Hub', caps: 'ICT & Network • Security & ELV • M&E & Facilities' },
+        '1':   { title: 'ICT & Network Infrastructure', caps: 'Fiber Optic Cabling • Enterprise Wi-Fi • Data Centers' },
+        '2':   { title: 'Security & Smart ELV Systems', caps: 'CCTV & AI Analytics • Access Control • Smart Gates' },
+        '3':   { title: 'M&E Engineering & Facility Services', caps: 'Power Distribution • HVAC • Preventive Maintenance' }
+      };
+      this.cycleOrder = ['1', '3', '2'];
       this.init();
     }
 
     init() {
-      if (this.sections.length === 0) return;
-      
-      window.addEventListener('scroll', throttle(() => this.updateActiveLink(), 100), { passive: true });
+      if (!this.svg || this.nodes.length === 0) return;
+      this.nodes.forEach(node => {
+        const id = node.getAttribute('data-node');
+        node.addEventListener('mouseenter', () => { this.pauseAutoCycle(); this.setActive(id); });
+        node.addEventListener('mouseleave', () => { this.clearActive(); this.resumeAutoCycle(); });
+        node.addEventListener('focus', () => { this.pauseAutoCycle(); this.setActive(id); });
+        node.addEventListener('blur', () => { this.clearActive(); this.resumeAutoCycle(); });
+        node.addEventListener('click', (e) => { e.preventDefault(); this.pauseAutoCycle(); this.setActive(id); });
+        node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.pauseAutoCycle(); this.setActive(id); } });
+      });
+      this.startAutoCycle();
     }
 
-    updateActiveLink() {
-      const scrollPosition = window.scrollY + 150;
-      
-      this.sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.offsetHeight;
-        const sectionId = section.getAttribute('id');
-        
-        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-          this.navLinks.forEach(link => {
-            link.classList.toggle('active', link.getAttribute('href') === `#${sectionId}`);
+    setActive(nodeId) {
+      this.activeNode = nodeId;
+      this.nodes.forEach(node => node.classList.toggle('topology__node--active', node.getAttribute('data-node') === nodeId));
+      this.lines.forEach(line => {
+        const isActive = nodeId === 'hub' || line.getAttribute('data-node') === nodeId;
+        line.classList.toggle('topology__line--active', isActive);
+      });
+      this.pulses.forEach(pulse => {
+        const isActive = nodeId === 'hub' || pulse.getAttribute('data-node') === nodeId;
+        pulse.classList.toggle('topology__pulse--active', isActive);
+      });
+      const data = this.nodeData[nodeId];
+      if (data && this.info && this.infoTitle && this.infoCaps) {
+        this.infoTitle.textContent = data.title;
+        this.infoCaps.textContent = data.caps;
+        this.info.classList.add('topology__info--visible');
+      }
+    }
+
+    clearActive() {
+      this.activeNode = null;
+      this.nodes.forEach(node => node.classList.remove('topology__node--active'));
+      this.lines.forEach(line => line.classList.remove('topology__line--active'));
+      this.pulses.forEach(pulse => pulse.classList.remove('topology__pulse--active'));
+      if (this.info) this.info.classList.remove('topology__info--visible');
+    }
+
+    startAutoCycle() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.stopAutoCycle();
+      this.cycleTimer = setInterval(() => {
+        const id = this.cycleOrder[this.cycleIndex % this.cycleOrder.length];
+        this.setActive(id);
+        this.cycleIndex++;
+      }, 2800);
+    }
+
+    stopAutoCycle() { if (this.cycleTimer) { clearInterval(this.cycleTimer); this.cycleTimer = null; } }
+    pauseAutoCycle() { this.stopAutoCycle(); }
+    resumeAutoCycle() { this.startAutoCycle(); }
+  }
+
+  class HeroMeshBackground {
+    constructor() {
+      this.hero = $('#home');
+      this.canvas = $('#heroMeshCanvas');
+      this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+      this.video = null;
+      this.nodes = [];
+      this.rafId = null;
+      this.width = 0;
+      this.height = 0;
+      this.dpr = 1;
+      this.reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.pointer = { x: 0.5, y: 0.5, active: false };
+      this.nodeCount = 38;
+      this.connectDist = 155;
+      this.isVisible = true;
+      this.videoReady = false;
+      this.init();
+    }
+
+    init() {
+      if (!this.hero || !this.canvas || !this.ctx) return;
+      this.resize();
+      this.createNodes();
+      this.bindEvents();
+      this.initVideo();
+      if (this.reducedMotion) {
+        this.drawFrame(0);
+      } else {
+        this.loop(0);
+      }
+    }
+
+    resize() {
+      if (!this.canvas || !this.hero) return;
+      const rect = this.hero.getBoundingClientRect();
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = Math.max(rect.width || window.innerWidth, 320);
+      this.height = Math.max(rect.height || window.innerHeight, 480);
+      this.canvas.width = Math.round(this.width * this.dpr);
+      this.canvas.height = Math.round(this.height * this.dpr);
+      this.canvas.style.width = this.width + 'px';
+      this.canvas.style.height = this.height + 'px';
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      const area = this.width * this.height;
+      this.nodeCount = Math.max(22, Math.min(54, Math.round(area / 26000)));
+      this.connectDist = Math.max(125, Math.min(185, Math.round(Math.sqrt(area) * 0.16)));
+    }
+
+    createNodes() {
+      this.nodes = [];
+      for (let i = 0; i < this.nodeCount; i++) {
+        const isAccent = i % 7 === 0;
+        const speed = 0.18 + (i % 5) * 0.05;
+        const angle = (i * 2.39996) % (Math.PI * 2);
+        this.nodes.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: isAccent ? 2.6 : 1.6 + (i % 3) * 0.45,
+          accent: isAccent,
+          phase: i * 0.7
+        });
+      }
+    }
+
+    bindEvents() {
+      window.addEventListener('resize', debounce(() => {
+        const prevW = this.width, prevH = this.height;
+        this.resize();
+        if (prevW && prevH) {
+          const sx = this.width / prevW, sy = this.height / prevH;
+          this.nodes.forEach(n => { n.x *= sx; n.y *= sy; });
+        }
+        if (this.reducedMotion) this.drawFrame(0);
+      }, 150));
+      this.hero.addEventListener('pointermove', (e) => {
+        const rect = this.hero.getBoundingClientRect();
+        this.pointer.x = (e.clientX - rect.left) / Math.max(rect.width, 1);
+        this.pointer.y = (e.clientY - rect.top) / Math.max(rect.height, 1);
+        this.pointer.active = true;
+      }, { passive: true });
+      this.hero.addEventListener('pointerleave', () => { this.pointer.active = false; });
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            this.isVisible = entry.isIntersecting;
+            if (this.isVisible && !this.reducedMotion && !this.rafId && !this.videoReady) this.loop(performance.now());
           });
+        }, { threshold: 0.05 });
+        io.observe(this.hero);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+        } else if (this.isVisible && !this.reducedMotion && !this.rafId && !this.videoReady) {
+          this.loop(performance.now());
         }
       });
     }
+
+    initVideo() {
+      if (this.reducedMotion) return;
+      const bgContainer = $('.hero__background', this.hero);
+      if (!bgContainer) return;
+      const video = document.createElement('video');
+      video.className = 'hero__bg-video';
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.autoplay = true;
+      video.preload = 'metadata';
+      video.setAttribute('aria-hidden', 'true');
+      const source = document.createElement('source');
+      source.src = 'assets/videos/hero-bg.mp4';
+      source.type = 'video/mp4';
+      video.appendChild(source);
+      const activateVideo = () => {
+        if (this.videoReady) return;
+        this.videoReady = true;
+        this.hero.classList.add('hero--video-active');
+        if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      };
+      video.addEventListener('playing', activateVideo, { once: true });
+      video.addEventListener('canplay', () => { video.play().catch(() => {}); }, { once: true });
+      video.addEventListener('error', () => { video.remove(); }, { once: true });
+      const meshCanvas = this.canvas;
+      if (meshCanvas && meshCanvas.parentNode === bgContainer) {
+        bgContainer.insertBefore(video, meshCanvas.nextSibling);
+      } else {
+        bgContainer.appendChild(video);
+      }
+      this.video = video;
+      video.load();
+      video.play().catch(() => {});
+    }
+
+    drawFrame(timeMs) {
+      const ctx = this.ctx, w = this.width, h = this.height, t = timeMs * 0.001;
+      ctx.clearRect(0, 0, w, h);
+      const grad = ctx.createRadialGradient(w * 0.72, h * 0.35, 20, w * 0.65, h * 0.45, Math.max(w, h) * 0.75);
+      grad.addColorStop(0, 'rgba(29, 78, 216, 0.24)');
+      grad.addColorStop(0.5, 'rgba(15, 36, 64, 0.12)');
+      grad.addColorStop(1, 'rgba(7, 20, 38, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      const px = this.pointer.active ? this.pointer.x * w : w * (0.72 + Math.cos(t * 0.25) * 0.08);
+      const py = this.pointer.active ? this.pointer.y * h : h * (0.45 + Math.sin(t * 0.2) * 0.08);
+      const nodes = this.nodes, maxD = this.connectDist, maxDSq = maxD * maxD;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, dSq = dx * dx + dy * dy;
+          if (dSq < maxDSq) {
+            const alpha = (1 - Math.sqrt(dSq) / maxD) * 0.24;
+            ctx.strokeStyle = (a.accent || b.accent) ? `rgba(232, 184, 90, ${alpha * 0.85})` : `rgba(147, 197, 253, ${alpha})`;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i], pulse = 0.55 + 0.45 * Math.sin(t * 1.6 + n.phase);
+        const dx = n.x - px, dy = n.y - py, dist = Math.sqrt(dx * dx + dy * dy);
+        const boost = dist < 190 ? (1 - dist / 190) * 0.45 : 0;
+        if (n.accent) {
+          ctx.fillStyle = `rgba(242, 193, 78, ${0.45 + pulse * 0.35 + boost})`;
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255, 232, 163, ${0.85 + boost * 0.15})`;
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(186, 230, 253, ${0.32 + pulse * 0.28 + boost})`;
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    updateNodes() {
+      const w = this.width, h = this.height, nodes = this.nodes;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < -20) n.x = w + 20;
+        if (n.x > w + 20) n.x = -20;
+        if (n.y < -20) n.y = h + 20;
+        if (n.y > h + 20) n.y = -20;
+      }
+    }
+
+    loop(timeMs) {
+      if (this.videoReady || !this.isVisible || document.hidden) { this.rafId = null; return; }
+      this.updateNodes();
+      this.drawFrame(timeMs);
+      this.rafId = requestAnimationFrame((t) => this.loop(t));
+    }
   }
 
-  // ==========================================================================
-  // Image Lazy Loading Enhancement
-  // ==========================================================================
-
-  class LazyImages {
+  class ScrollReveal {
     constructor() {
-      this.images = $$('img[loading="lazy"]');
+      this.elements = [];
+      this.observer = null;
+      this.reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.init();
     }
 
     init() {
-      if ('loading' in HTMLImageElement.prototype) {
-        // Native lazy loading supported
-        this.images.forEach(img => {
-          if (!img.src && img.dataset.src) {
-            img.src = img.dataset.src;
-          }
-        });
+      if (this.reducedMotion || !('IntersectionObserver' in window)) {
+        this.revealAllImmediately();
         return;
       }
-      
-      // Fallback for browsers without native lazy loading
-      const observer = new IntersectionObserver((entries) => {
+      this.collectTargets();
+      if (this.elements.length === 0) return;
+      document.documentElement.classList.add('scroll-reveal-enabled');
+      this.observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
-            const img = entry.target;
-            if (img.dataset.src) {
-              img.src = img.dataset.src;
-            }
-            observer.unobserve(img);
+            entry.target.classList.add('is-visible');
+            this.observer.unobserve(entry.target);
           }
         });
-      }, { rootMargin: '50px' });
-      
-      this.images.forEach(img => observer.observe(img));
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      this.elements.forEach(el => this.observer.observe(el));
+      window.addEventListener('scroll', throttle(() => this.checkAboveFold(), 200), { passive: true });
+      requestAnimationFrame(() => this.checkAboveFold());
+    }
+
+    collectTargets() {
+      const selectors = ['.about__text-block', '.about__feature', '.about__visual', '.about__value', '.service-card', '.expertise-card', '.leader-card', '.project-card', '.partner-card', '.qualification-card', '.experience-card', '.contact__info', '.contact__form-wrapper', '.section-header', '.scroll-reveal'];
+      const seen = new Set();
+      selectors.forEach(sel => {
+        $$(sel).forEach(el => {
+          if (seen.has(el) || el.closest('.hero') || el.closest('.page-hero')) return;
+          seen.add(el);
+          el.classList.add('scroll-reveal');
+          const parent = el.parentElement;
+          if (parent) {
+            const siblings = Array.from(parent.children).filter(c => c.matches(sel));
+            const idx = siblings.indexOf(el);
+            if (idx > 0) el.style.setProperty('--reveal-delay', `${Math.min(idx * 70, 350)}ms`);
+          }
+          this.elements.push(el);
+        });
+      });
+    }
+
+    checkAboveFold() {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      this.elements.forEach(el => {
+        if (el.classList.contains('is-visible')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 0.95) {
+          el.classList.add('is-visible');
+          if (this.observer) this.observer.unobserve(el);
+        }
+      });
+    }
+
+    revealAllImmediately() {
+      $$('.scroll-reveal').forEach(el => el.classList.add('is-visible'));
     }
   }
 
-  // ==========================================================================
-  // Performance: Preload Critical Images
-  // ==========================================================================
-
-  function preloadCriticalImages() {
-    const criticalImages = [
-      'assets/images/hero-industrial.jpg',
-      'assets/images/about-facility.jpg'
-    ];
-    
-    criticalImages.forEach(src => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'image';
-      link.href = src;
-      document.head.appendChild(link);
-    });
-  }
-
-  // ==========================================================================
-  // Initialize All Components
-  // ==========================================================================
-
-  function init() {
-    // Wait for DOM
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-      return;
-    }
-    
-    // Initialize components
+  document.addEventListener('DOMContentLoaded', () => {
     new Header();
-    new SmoothScroll();
-    new Counter();
-    new HeroMesh();
+    new HeroMeshBackground();
+    new CounterAnimation();
     new ProjectFilter();
-    new ScrollAnimations();
     new ContactForm();
     new ScrollToTop();
+    new SmoothScroll();
+    new DynamicYear();
     new ActiveNavLink();
-    new LazyImages();
-    
-    // Preload critical images
-    preloadCriticalImages();
-    
-    // Add loaded class to body for CSS transitions
-    document.body.classList.add('loaded');
-
-    // Mobile dropdown toggle (Projects)
-    const dropdownToggles = $$('.nav__dropdown > .nav__link');
-    dropdownToggles.forEach(toggle => {
-      toggle.addEventListener('click', (e) => {
-        if (window.innerWidth > 991) return;
-        const menu = toggle.nextElementSibling;
-        if (!menu || !menu.classList.contains('nav__dropdown__menu')) return;
-        e.preventDefault();
-        e.stopPropagation();
-        document.querySelectorAll('.nav__dropdown__menu.open').forEach(m => {
-          if (m !== menu) m.classList.remove('open');
-        });
-        menu.classList.toggle('open');
-      });
-    });
-
-    // Close mobile dropdowns when clicking outside
-    document.addEventListener('click', (e) => {
-      if (window.innerWidth > 991) return;
-      if (!e.target.closest('.nav__dropdown')) {
-        document.querySelectorAll('.nav__dropdown__menu.open').forEach(m => m.classList.remove('open'));
-      }
-    });
-
-    console.log('Andal Dinamik website initialized');
-  }
-
-  // Start initialization
-  init();
-
-})();
-</script>
-<script>function updateDateTime(){var d=new Date();var opts={timeZone:"Asia/Kuala_Lumpur",weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true};var parts=new Intl.DateTimeFormat("en-MY",opts).formatToParts(d);var get=function(t){var p=parts.find(function(x){return x.type===t});return p?p.value:"";};var str=get("weekday")+", "+get("day")+" "+get("month")+" "+get("year")+" | "+get("hour")+":"+get("minute")+":"+get("second")+" "+get("dayPeriod");document.getElementById("live-datetime").textContent=str;}setInterval(updateDateTime,1000);updateDateTime();</script><script>var ye=new Date().getFullYear()-2004;var el=document.querySelector(".hero__stat-number[data-count]");if(el){el.setAttribute("data-count",ye);el.textContent="0";}var t=document.querySelector(".hero__description");if(t){t.innerHTML=t.innerHTML.replace(/Over \d+ years/,"Over "+ye+" years");}</script>  <style>
-#ad-float-card { opacity:0; transform:translateY(16px) scale(0.96) rotate(-2deg); pointer-events:none; visibility:hidden; transform-origin:bottom right; transition:opacity .25s cubic-bezier(.16,1,.3,1), transform .25s cubic-bezier(.16,1,.3,1), visibility .25s; }
-#ad-float-card.open { opacity:1; transform:translateY(0) scale(1) rotate(0deg); pointer-events:auto; visibility:visible; }
-    #ad-float-btn { background:linear-gradient(135deg,#051B54 0%,#0C49D2 100%) !important; color:#FFFFFF !important; transition: transform .2s ease, box-shadow .2s ease; position:relative; }
-    #ad-float-btn:hover { transform: scale(1.06); box-shadow:0 12px 30px rgba(5,27,84,.48) !important; }
-    #ad-float-btn::before { content:''; position:absolute; inset:-6px; border-radius:50%; border:2px solid #4FB4FF; opacity:.6; animation:adPulse 2.4s ease-out infinite; }
-    #ad-float-btn:hover::before, #ad-float-card.open ~ #ad-float-btn::before { animation:none; opacity:0; }
-    @keyframes adPulse { 0% { transform:scale(1); opacity:.6; } 100% { transform:scale(1.6); opacity:0; } }
-#ad-callout { position:fixed; bottom:30px; right:98px; z-index:9999; background:#fff; color:#0C49D2; font-weight:600; padding:8px 14px; border-radius:999px; box-shadow:0 6px 18px rgba(12,73,210,.18); font-size:13px; opacity:0; transform:translateY(10px) scale(0.95); pointer-events:none; visibility:hidden; align-items:center; gap:8px; transition:opacity .25s cubic-bezier(.16,1,.3,1), transform .25s cubic-bezier(.16,1,.3,1), visibility .25s; }
-#ad-callout.show { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; visibility:visible; display:flex; }
-#ad-float-card a:hover { border-color:#4FB4FF !important; background:linear-gradient(90deg,rgba(12,73,210,0.06) 0%,rgba(79,180,255,0.12) 100%) !important; color:#0C49D2 !important; }
-    @media (prefers-reduced-motion: reduce){ #ad-float-card { transition:none; } #ad-float-btn::before { animation:none; } }
-    @media (max-width:480px){ #ad-callout { right:16px; bottom:92px; } }
-  </style>
-  <div id="ad-callout"><span>Chat or Email us</span><button onclick="document.getElementById('ad-callout').classList.remove('show')" style="border:none;background:none;cursor:pointer;color:#5A6B7E;">×</button></div>
-  <div id="ad-float-card" style="display:none;position:fixed;bottom:98px;right:24px;z-index:9998;background:#fff;border-radius:24px;box-shadow:0 20px 50px rgba(11,31,58,.2);padding:32px 26px;width:390px;min-height:460px;max-width:calc(100vw - 32px);max-height:calc(100vh - 120px);overflow:auto;">
-    <button onclick="openChatWidget()" style="position:absolute;top:14px;right:18px;border:none;background:none;font-size:24px;cursor:pointer;color:#5A6B7E;">×</button>
-    <div style="font-weight:700;color:#0f294a;margin-bottom:6px;font-size:20px;">Welcome! 👋</div>
-    <div style="font-size:15px;color:#5A6B7E;margin-bottom:24px;">How can we help today?</div>
-    <a href="https://wa.me/60143086541" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:16px;min-height:64px;padding:16px 20px;border:1px solid #DCE6F0;border-radius:16px;margin-bottom:12px;text-decoration:none;color:#172B40;box-shadow:0 4px 12px rgba(11,31,58,.06);"><span>🟢</span> WhatsApp us <span style="margin-left:auto;">↗</span></a>
-    <a href="mailto:enquiry@andaldinamik.com.my" style="display:flex;align-items:center;gap:16px;min-height:64px;padding:16px 20px;border:1px solid #DCE6F0;border-radius:16px;text-decoration:none;color:#172B40;box-shadow:0 4px 12px rgba(11,31,58,.06);"><span>✉</span> Email us <span style="margin-left:auto;">→</span></a>
-  </div>
-  <button id="ad-float-btn" onclick="openChatWidget()" style="position:fixed;bottom:24px;right:24px;z-index:9999;width:56px;height:56px;border-radius:50%;border:none;background:linear-gradient(135deg,#051B54 0%,#0C49D2 100%) !important;color:#FFFFFF !important;font-size:22px;cursor:pointer;box-shadow:0 8px 24px rgba(5,27,84,.42);">💬</button>
-  <script>
-    setTimeout(function(){ var c=document.getElementById('ad-callout'); if(c) c.classList.add('show'); }, 1500);
-  </script>
-  <script>
-    function openChatWidget(){
-      var card=document.getElementById('ad-float-card');
-      var callout=document.getElementById('ad-callout');
-      var isOpen=card.classList.contains('open');
-      callout.classList.remove('show');
-      if(isOpen){
-        card.classList.remove('open');
-        setTimeout(function(){ if(!card.classList.contains('open')){ card.style.display='none'; } },250);
-      }else{
-        card.style.display='block';
-        card.offsetHeight;
-        card.classList.add('open');
-      }
-    }
-  </script>
-<script>
-(function(){
-  var links=document.querySelectorAll('.nav__link');
-  var secs=document.querySelectorAll('section[id]');
-  function setActive(id){
-    links.forEach(function(l){ l.classList.remove('active'); if(l.getAttribute('href')==='#'+id) l.classList.add('active'); });
-  }
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(entries){ entries.forEach(function(e){ if(e.isIntersecting) setActive(e.target.id); }); },{rootMargin:'-40% 0px -50% 0px'});
-    secs.forEach(function(s){ io.observe(s); });
-  }
-  if(location.hash){ var id=location.hash.replace('#',''); if(id) setActive(id); }
-  window.addEventListener('scroll', function(){
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
-      setActive('footer');
-      var contactLink = Array.prototype.find.call(links, function(l){ return l.getAttribute('href')==='#footer'; });
-      if (contactLink) { links.forEach(function(l){ l.classList.remove('active'); }); contactLink.classList.add('active'); }
-    }
+    new TopologyDiagram();
+    new ScrollReveal();
   });
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`;
+  document.head.appendChild(style);
 })();
+    </script>
+
+    <script>
+      (function () {
+        var el = document.getElementById('live-datetime');
+        if (!el) return;
+        function updateClock() {
+          var now = new Date();
+          var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          var dayName = days[now.getDay()];
+          var day = String(now.getDate()).padStart(2, '0');
+          var month = months[now.getMonth()];
+          var year = now.getFullYear();
+          var hours = String(now.getHours()).padStart(2, '0');
+          var minutes = String(now.getMinutes()).padStart(2, '0');
+          var seconds = String(now.getSeconds()).padStart(2, '0');
+          el.textContent = dayName + ', ' + day + ' ' + month + ' ' + year + ' \u2022 ' + hours + ':' + minutes + ':' + seconds;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+      })();
+    </script>
+
+    <script>
+      (function () {
+        function getHeaderOffset() {
+          var header = document.querySelector('header, .site-header, .navbar, #header');
+          return header ? header.getBoundingClientRect().height + 16 : 96;
+        }
+        function scrollToTarget(el) {
+          if (!el) return;
+          var y = el.getBoundingClientRect().top + window.pageYOffset - getHeaderOffset();
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+        document.addEventListener('click', function (e) {
+          var link = e.target.closest('a[href^="#"]');
+          if (!link) return;
+          var id = link.getAttribute('href').slice(1);
+          if (!id) return;
+          var target = document.getElementById(id);
+          if (!target) return;
+          e.preventDefault();
+          scrollToTarget(target);
+          try { history.pushState(null, '', '#' + id); } catch (err) {}
+        });
+        if (window.location.hash && window.location.hash.length > 1) {
+          var initialTarget = document.getElementById(window.location.hash.slice(1));
+          if (initialTarget) {
+            window.addEventListener('load', function () {
+              setTimeout(function () { scrollToTarget(initialTarget); }, 80);
+            });
+          }
+        }
+      })();
+    </script>
+
+<style>
+  #ad-float-btn { position: fixed; right: 24px; bottom: 24px; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #06236B 0%, #0C49D2 100%); color: #fff; border: none; cursor: pointer; box-shadow: 0 10px 25px rgba(6, 35, 107, 0.45); display: flex; align-items: center; justify-content: center; z-index: 99999; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  #ad-float-btn:hover { transform: scale(1.08); box-shadow: 0 14px 32px rgba(12, 73, 210, 0.55); }
+  #ad-float-btn::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #0C49D2; animation: adPulse 2.2s infinite; pointer-events: none; }
+  @keyframes adPulse { 0% { transform: scale(0.96); opacity: 0.75; } 70% { transform: scale(1.28); opacity: 0; } 100% { transform: scale(1.28); opacity: 0; } }
+  #ad-callout { position: fixed; right: 24px; bottom: 96px; background: #fff; color: #0f172a; padding: 10px 16px; border-radius: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18); border: 1px solid #e2e8f0; font-family: system-ui, -apple-system, sans-serif; font-size: 13.5px; font-weight: 600; z-index: 99998; opacity: 0; transform: translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; pointer-events: none; white-space: nowrap; }
+  #ad-callout.show { opacity: 1; transform: translateY(0); }
+  #ad-callout::after { content: ""; position: absolute; right: 22px; bottom: -7px; width: 12px; height: 12px; background: #fff; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; transform: rotate(45deg); }
+  #ad-float-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; z-index: 99998; }
+  #ad-float-backdrop.open { opacity: 1; visibility: visible; }
+  #ad-float-card { position: fixed; right: 24px; bottom: 98px; width: 340px; max-width: calc(100vw - 32px); background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28); padding: 28px 24px 24px; z-index: 99999; opacity: 0; visibility: hidden; transform: translateY(16px) scale(0.96); transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease; font-family: system-ui, -apple-system, sans-serif; text-align: center; }
+  #ad-float-card.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+  #ad-float-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #f1f5f9; color: #475569; font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s ease, color 0.2s ease; }
+  #ad-float-close:hover { background: #e2e8f0; color: #0f172a; }
+  .ad-card-badge { display: inline-block; background: #eff6ff; color: #0C49D2; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .ad-card-title { margin: 0 0 8px; font-size: 20px; font-weight: 700; color: #0f172a; }
+  .ad-card-desc { margin: 0 0 22px; font-size: 14px; line-height: 1.55; color: #475569; }
+  .ad-card-actions { display: flex; flex-direction: column; gap: 10px; }
+  .ad-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 16px; border-radius: 12px; font-size: 14.5px; font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease; box-sizing: border-box; }
+  .ad-btn:active { transform: scale(0.98); }
+  .ad-btn-wa { background: #25D366; color: #fff; box-shadow: 0 6px 16px rgba(37, 211, 102, 0.3); }
+  .ad-btn-wa:hover { background: #1ebe5d; }
+  .ad-btn-call { background: linear-gradient(90deg, #06236B 0%, #0C49D2 100%); color: #fff; box-shadow: 0 6px 16px rgba(12, 73, 210, 0.28); }
+  .ad-btn-call:hover { background: linear-gradient(90deg, #051A52 0%, #0A3CB0 100%); }
+  .ad-btn-email { background: #f1f5f9; color: #0f172a; }
+  .ad-btn-email:hover { background: #e2e8f0; }
+  .ad-card-hours { margin-top: 16px; font-size: 12px; color: #64748b; }
+</style>
+
+<div id="ad-callout">Need help? Chat with us</div>
+<div id="ad-float-backdrop"></div>
+
+<div id="ad-float-card" role="dialog" aria-modal="true" aria-labelledby="ad-card-title">
+  <button id="ad-float-close" type="button" aria-label="Close contact options">&times;</button>
+  <div class="ad-card-badge">Andal Dinamik Support</div>
+  <h3 id="ad-card-title" class="ad-card-title">How can we help?</h3>
+  <p class="ad-card-desc">Reach our team directly for ICT, engineering, or project inquiries.</p>
+  <div class="ad-card-actions">
+    <a class="ad-btn ad-btn-wa" href="https://wa.me/60143086541?text=Hello%20Andal%20Dinamik%2C%20I%20would%20like%20to%20inquire%20about%20your%20services." target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.84 11.84 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zM12.08 21.8h-.01a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.74.98 1-3.65-.24-.37a9.83 9.83 0 0 1-1.51-5.27c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.81 9.81 0 0 1 2.89 6.98c0 5.44-4.43 9.87-9.87 9.87zm5.41-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+      WhatsApp Us
+    </a>
+    <a class="ad-btn ad-btn-call" href="tel:+6045373784">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.37 1.6.72 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.74.35 1.53.6 2.34.72A2 2 0 0 1 22 16.92z"/></svg>
+      Call +60 4-537 3784
+    </a>
+    <a class="ad-btn ad-btn-email" href="mailto:enquiry@andaldinamik.com.my">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      Email Us
+    </a>
+  </div>
+  <div class="ad-card-hours">Mon–Fri, 9:00 AM – 6:00 PM (MYT)</div>
+</div>
+
+<button id="ad-float-btn" type="button" aria-label="Open contact options" aria-expanded="false" aria-controls="ad-float-card">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+</button>
+
+<script>
+  (function () {
+    var btn = document.getElementById('ad-float-btn');
+    var card = document.getElementById('ad-float-card');
+    var backdrop = document.getElementById('ad-float-backdrop');
+    var closeBtn = document.getElementById('ad-float-close');
+    var callout = document.getElementById('ad-callout');
+    if (!btn || !card || !backdrop || !closeBtn) return;
+
+    function openCard() {
+      card.classList.add('open');
+      backdrop.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      if (callout) callout.classList.remove('show');
+    }
+    function closeCard() {
+      card.classList.remove('open');
+      backdrop.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function () {
+      if (card.classList.contains('open')) closeCard();
+      else openCard();
+    });
+    closeBtn.addEventListener('click', closeCard);
+    backdrop.addEventListener('click', closeCard);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && card.classList.contains('open')) closeCard();
+    });
+
+    if (callout && !sessionStorage.getItem('adCalloutShown')) {
+      sessionStorage.setItem('adCalloutShown', '1');
+      setTimeout(function () {
+        if (!card.classList.contains('open')) callout.classList.add('show');
+      }, 1800);
+      setTimeout(function () {
+        callout.classList.remove('show');
+      }, 7800);
+    }
+
+    window.openChatWidget = openCard;
+  })();
 </script>
 </body>
 </html>
