@@ -6127,5 +6127,248 @@ html.scroll-reveal-enabled .scroll-reveal.is-visible {
     window.openChatWidget = openCard;
   })();
 </script>
+<style>
+/* ==========================================================================
+   Mobile Responsiveness Optimizations (final override block)
+   Fixes: section spacing, project logo cropping/squeezing in marquees,
+   View All Projects button sizing, floating WhatsApp overlap, header/nav,
+   and global overflow at small screens.
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  /* Prevent horizontal scrolling and contain page width */
+  html,
+  body {
+    overflow-x: hidden !important;
+    min-width: 0;
+  }
+  body {
+    position: relative;
+  }
+
+  /* Container padding */
+  .container {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  /* Section spacing: reduce excessive empty space, flow naturally */
+  section {
+    padding: var(--space-12) 0 !important;
+  }
+  .ad-home-customers {
+    padding: 40px 0 !important;
+  }
+  .ad-home-section-header {
+    margin-bottom: 24px !important;
+  }
+  .ad-home-viewall {
+    margin-top: 32px !important;
+  }
+
+  /* Headings: scale down but remain readable */
+  .hero__title,
+  .page-hero__title {
+    font-size: var(--text-3xl) !important;
+    line-height: 1.2 !important;
+  }
+  .section-title,
+  .ad-home-section-title {
+    font-size: var(--text-2xl) !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Buttons: full width & comfortable touch targets */
+  .btn--large,
+  .ad-home-viewall .btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: var(--space-4) var(--space-8) !important;
+    font-size: var(--text-base) !important;
+  }
+  .btn {
+    min-height: 44px !important;
+  }
+
+  /* Projects marquee / logos: stop cropping & squeezing */
+  .ad-home-logo-box {
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 56px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 10px !important;
+  }
+  .ad-home-logo-box img,
+  .ad-home-logo-box svg {
+    max-height: none !important;
+    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+  .marquee-tile--project,
+  .marquee-tile--partner {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .marquee-tile__logo {
+    max-height: none !important;
+    max-width: 100% !important;
+    height: auto !important;
+    width: auto !important;
+    object-fit: contain !important;
+  }
+  .ad-home-card-title {
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    overflow: visible !important;
+    display: block !important;
+    min-height: 0 !important;
+  }
+  .ad-home-card-desc {
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    overflow: visible !important;
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  /* Marquee track: smooth movement, no cut-off */
+  .marquee-track {
+    gap: 12px !important;
+    padding-right: 12px !important;
+  }
+  .marquee-tile {
+    flex: 0 0 auto !important;
+  }
+
+  /* Partner logos / project images */
+  .partner-card__logo {
+    max-width: 120px !important;
+    height: auto !important;
+  }
+  .project-card__image {
+    aspect-ratio: 16/10 !important;
+  }
+
+  /* Hero */
+  .hero__content {
+    padding: var(--space-16) 0 !important;
+    gap: var(--space-8) !important;
+  }
+  .hero__actions {
+    margin-bottom: var(--space-8) !important;
+    flex-direction: column !important;
+  }
+  .hero__actions .btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .hero__stats {
+    gap: var(--space-4) !important;
+  }
+  .hero__stat {
+    padding: var(--space-3) !important;
+  }
+
+  /* Page hero (profile pages) */
+  .page-hero {
+    min-height: 50vh !important;
+    padding: calc(var(--space-16) + var(--header-height-scrolled)) 0 var(--space-12) !important;
+  }
+
+  /* Cards */
+  .expertise-card__content {
+    padding: 20px !important;
+  }
+  .contact__form-wrapper {
+    padding: var(--space-6) !important;
+  }
+
+  /* Footer */
+  .footer {
+    padding: var(--space-16) 0 var(--space-8) !important;
+  }
+  .footer__grid {
+    gap: var(--space-8) !important;
+  }
+
+  /* Floating WhatsApp / contact button: clear of content on phones */
+  #ad-float-btn {
+    right: 16px !important;
+    bottom: 16px !important;
+    width: 52px !important;
+    height: 52px !important;
+    z-index: 100000 !important;
+  }
+  #ad-float-card {
+    right: 16px !important;
+    left: 16px !important;
+    bottom: 76px !important;
+    width: auto !important;
+    max-width: calc(100vw - 32px) !important;
+    padding: 20px 16px !important;
+    z-index: 100000 !important;
+  }
+  #ad-callout {
+    right: 16px !important;
+    bottom: 72px !important;
+    max-width: calc(100vw - 32px) !important;
+    white-space: normal !important;
+    text-align: center !important;
+    padding: 10px 14px !important;
+    z-index: 99999 !important;
+  }
+  #ad-callout::after {
+    display: none !important;
+  }
+  .scroll-to-top {
+    right: 16px !important;
+    bottom: 76px !important;
+    z-index: 900 !important;
+  }
+
+  /* Navigation / header */
+  .nav__toggle {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .nav__menu {
+    padding: var(--space-6) 1rem !important;
+  }
+  .nav__list {
+    gap: var(--space-1) !important;
+  }
+  .nav__link {
+    padding: var(--space-3) var(--space-4) !important;
+    font-size: var(--text-base) !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  section {
+    padding: var(--space-16) 0 !important;
+  }
+  .ad-home-customers {
+    padding: 56px 0 !important;
+  }
+  .container {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+  .hero__title {
+    font-size: var(--text-4xl) !important;
+  }
+}
+</style>
 </body>
 </html>
